@@ -1,0 +1,29 @@
+---
+import type { SimpleIcon } from "simple-icons";
+
+interface Props {
+  icon: SimpleIcon;
+  size?: number | string;
+  class?: string;
+  ariaHidden?: boolean;
+}
+
+const {
+  icon,
+  size = 20,
+  class: className,
+  ariaHidden = true,
+} = Astro.props;
+---
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="currentColor"
+  aria-hidden={ariaHidden ? "true" : undefined}
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path d={icon.path}></path>
+</svg>

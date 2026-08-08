@@ -1,0 +1,15 @@
+---
+import { ExternalLink } from "@lucide/astro";
+
+interface Props {
+  href: string;
+  class?: string;
+}
+
+const { href, class: className } = Astro.props;
+---
+<a class:list={["external-text-link", className]} href={href} target="_blank" rel="noreferrer">
+  <span><slot /></span>
+  <ExternalLink size={16} aria-hidden="true" />
+  <span class="sr-only"> (opens in a new tab)</span>
+</a>

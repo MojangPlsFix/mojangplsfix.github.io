@@ -1,0 +1,55 @@
+---
+import ExternalTextLink from "@/components/ExternalTextLink.astro";
+import { websitePortfolio as data } from "@/data/portfolio";
+import { formatDateRange } from "@/lib/dates";
+---
+<section id="background" class="section-shell content-section" aria-labelledby="background-title">
+  <div class="section-heading">
+    <h2 id="background-title">Background</h2>
+  </div>
+
+  <div class="background-layout">
+    <section class="background-group background-education" aria-labelledby="background-education-title">
+      <h3 id="background-education-title">Education</h3>
+      <div class="background-education-list">
+        {data.education.map((item) => (
+          <article class="background-education-entry">
+            <div class="background-entry-meta">
+              <time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate)}</time>
+              {item.status && <span class="education-status">{item.status}</span>}
+            </div>
+            <h4>{item.title}</h4>
+            {item.url ? (
+              <ExternalTextLink href={item.url} class="organization-link">
+                {item.organization}
+              </ExternalTextLink>
+            ) : (
+              <p class="organization-link">{item.organization}</p>
+            )}
+            {item.details && (
+              <ul class="detail-list compact-detail-list">
+                {item.details.map((detail) => <li>{detail}</li>)}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="background-secondary">
+      <section class="background-group" aria-labelledby="background-qualifications-title">
+        <h3 id="background-qualifications-title">Qualifications</h3>
+        <ul class="qualification-list">
+          {data.qualifications.map((qualification) => <li>{qualification.label}</li>)}
+        </ul>
+      </section>
+
+      <section class="background-group" aria-labelledby="background-interests-title">
+        <h3 id="background-interests-title">Interests</h3>
+        <ul class="interest-list">
+          {data.interests.map((interest) => <li>{interest}</li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>

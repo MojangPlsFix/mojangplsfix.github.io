@@ -1,25 +1,23 @@
 ---
-import { Progress } from "@/components/ui/progress";
-
-const skills = [
-  { name: "JavaSE/EE", value: 100 },
-  { name: "Databases", value: 100 },
-  { name: "C/C++", value: 100 },
-  { name: "Web Development", value: 70 },
-  { name: "SAP ERP", value: 80 },
-  { name: "TypeScript", value: 60 },
-  { name: "C#", value: 50 },
-  { name: "Swift", value: 50 },
-];
+import { skillGroupOrder, websitePortfolio as data } from "@/data/portfolio";
+import TechnologyLabel from "@/components/icons/TechnologyLabel.astro";
 ---
-<section id="skills" class="mx-auto max-w-3xl px-6 py-24">
-  <h2 class="text-3xl font-medium">Skills</h2>
-  <div class="mt-8 grid gap-6 sm:grid-cols-2">
-    {skills.map((skill) => (
-      <div>
-        <p class="mb-2 font-medium">{skill.name}</p>
-        <Progress value={skill.value} />
-      </div>
+<section id="skills" class="section-shell content-section" aria-labelledby="skills-title">
+  <div class="section-heading">
+    <h2 id="skills-title">Skills</h2>
+  </div>
+  <div class="skill-groups">
+    {skillGroupOrder.map((group) => (
+      <section class="skill-group" aria-labelledby={`skill-${group.toLowerCase().replaceAll(" ", "-")}`}>
+        <h3 id={`skill-${group.toLowerCase().replaceAll(" ", "-")}`}>{group}</h3>
+        <ul class="tag-list">
+          {data.skills.filter((skill) => skill.group === group).map((skill) => (
+            <li data-has-icon={skill.icon ? "true" : undefined}>
+              <TechnologyLabel skill={skill} />
+            </li>
+          ))}
+        </ul>
+      </section>
     ))}
   </div>
 </section>

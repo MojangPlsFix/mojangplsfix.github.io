@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import { Globe, Mail, MapPin, Phone } from "@lucide/astro";
+import { siGithub, siLinkedin } from "simple-icons";
+import portraitImage from "@/assets/me.jpg";
+import BrandIcon from "@/components/icons/BrandIcon.astro";
+import CvLayout from "@/layouts/CvLayout.astro";
+import { portfolio as data, skillGroupOrder } from "@/data/portfolio";
+import { formatDateRange, formatLongDate } from "@/lib/dates";
+const currentRole = data.currentEmploymentId;
+---
+<CvLayout>
+  <section class="cv-page" data-cv-page="1" aria-labelledby="cv-name">
+    <header class="cv-header">
+      <Image
+        class="cv-portrait"
+        src={portraitImage}
+        alt={data.identity.portrait.alt}
+        width={400}
+        height={400}
+        format="jpg"
+        quality={85}
+        priority
+      />
+      <div class="cv-header-content">
+        <h1 id="cv-name">{data.identity.name}</h1>
+        <p class="cv-role">{data.identity.role}</p>
+        <ul class="cv-contact-list" aria-label="Contact information">
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><Mail size={11} aria-hidden="true" /></span>
+            <a href={`mailto:${data.identity.email}`}>{data.identity.email}</a>
+          </li>
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><Phone size={11} aria-hidden="true" /></span>
+            <a href={`tel:${data.cvOnly.phone.replaceAll(" ", "")}`}>{data.cvOnly.phone}</a>
+          </li>
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><MapPin size={11} aria-hidden="true" /></span>
+            <span>{data.cvOnly.location}</span>
+          </li>
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><Globe size={11} aria-hidden="true" /></span>
+            <a href={data.links.website}>{data.links.website.replace("https://", "")}</a>
+          </li>
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><BrandIcon icon={siGithub} size={11} /></span>
+            <a href={data.links.github}>github.com/fabrossmann</a>
+          </li>
+          <li>
+            <span class="cv-contact-icon" aria-hidden="true"><BrandIcon icon={siLinkedin} size={11} /></span>
+            <a href={data.links.linkedin}>linkedin.com/in/fabrossmann</a>
+          </li>
+        </ul>
+        <p class="cv-personal">Born {formatLongDate(data.cvOnly.birthDate)} · {data.cvOnly.nationality} nationality</p>
+      </div>
+    </header>
+
+    <section class="cv-section" aria-labelledby="cv-profile-title">
+      <h2 id="cv-profile-title">Profile</h2>
+      <p class="cv-profile">{data.biography.join(" ")}</p>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-experience-title">
+      <h2 id="cv-experience-title">Experience</h2>
+      <div class="cv-timeline">
+        {data.experience.map((item) => (
+          <article class="cv-entry">
+            <time class="cv-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate)}</time>
+            <div>
+              <h3>{item.title} · {item.organization}</h3>
+              {item.id === currentRole && item.details && (
+                <ul class="cv-detail-list">
+                  {item.details.map((detail) => <li>{detail}</li>)}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-skills-title">
+      <h2 id="cv-skills-title">Technical skills</h2>
+      <dl class="cv-skills">
+        {skillGroupOrder.map((group) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>{data.skills.filter((skill) => skill.group === group).map((skill) => skill.name).join(", ")}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-education-title">
+      <h2 id="cv-education-title">Education</h2>
+      <div class="cv-education">
+        {data.education.map((item) => (
+          <article class="cv-entry cv-education-entry">
+            <p class="cv-date">
+              <time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate)}</time>
+              {item.status && <span> · {item.status}</span>}
+            </p>
+            <div>
+              <h3>{item.title} · {item.organization}</h3>
+              {item.details?.map((detail) => <p class="cv-education-detail">{detail}</p>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-languages-title">
+      <h2 id="cv-languages-title">Languages</h2>
+      <dl class="cv-facts">
+        {data.cvOnly.languages.map((language) => (
+          <div><dt>{language.name}</dt><dd>{language.level}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="cv-section cv-final-section" aria-labelledby="cv-qualifications-title">
+      <h2 id="cv-qualifications-title">Qualifications</h2>
+      <ul class="cv-qualifications">
+        {data.qualifications.map((qualification) => <li>{qualification.label}</li>)}
+      </ul>
+    </section>
+  </section>
+</CvLayout>

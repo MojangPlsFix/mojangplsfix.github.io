@@ -1,0 +1,75 @@
+---
+import { websitePortfolio as data } from "@/data/portfolio";
+import { formatDateRange } from "@/lib/dates";
+import ExternalTextLink from "@/components/ExternalTextLink.astro";
+import TechnologyLabel from "@/components/icons/TechnologyLabel.astro";
+
+const currentExperience = data.experience.find((item) => item.id === data.currentEmploymentId);
+const earlierExperience = data.experience.filter((item) => item.id !== data.currentEmploymentId);
+const primaryTechnologies = data.primaryTechnologyIds
+  .map((id) => data.skills.find((skill) => skill.id === id))
+  .filter((skill) => skill !== undefined);
+---
+<section id="experience" class="section-shell content-section" aria-labelledby="experience-title">
+  <span id="resume" class="anchor-alias" aria-hidden="true"></span>
+  <div class="section-heading">
+    <h2 id="experience-title">Experience</h2>
+  </div>
+
+  {currentExperience && (
+    <article class="timeline-card current-experience" data-current="true">
+      <div class="timeline-date">
+        <time datetime={currentExperience.startDate}>
+          {formatDateRange(currentExperience.startDate, currentExperience.endDate)}
+        </time>
+        <span class="status-label">Current role</span>
+      </div>
+      <div class="timeline-content">
+        <h3>{currentExperience.title}</h3>
+        {currentExperience.url ? (
+          <ExternalTextLink href={currentExperience.url} class="organization-link">
+            {currentExperience.organization}
+          </ExternalTextLink>
+        ) : (
+          <p class="organization-link">{currentExperience.organization}</p>
+        )}
+        {currentExperience.details && (
+          <ul class="detail-list">
+            {currentExperience.details.map((detail) => <li>{detail}</li>)}
+          </ul>
+        )}
+        <ul class="technology-list current-technologies" aria-label="Primary technologies used in the current role">
+          {primaryTechnologies.map((skill) => <li><TechnologyLabel skill={skill} /></li>)}
+        </ul>
+      </div>
+    </article>
+  )}
+
+  <section class="earlier-experience" aria-labelledby="earlier-experience-title">
+    <h3 id="earlier-experience-title">Earlier experience</h3>
+    <ol class="earlier-experience-list">
+      {earlierExperience.map((item) => (
+        <li>
+          <article class="earlier-experience-entry">
+            <time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate)}</time>
+            <div>
+              <h4>{item.title}</h4>
+              {item.url ? (
+                <ExternalTextLink href={item.url} class="organization-link">
+                  {item.organization}
+                </ExternalTextLink>
+              ) : (
+                <p class="organization-link">{item.organization}</p>
+              )}
+              {item.details && (
+                <ul class="detail-list compact-detail-list">
+                  {item.details.map((detail) => <li>{detail}</li>)}
+                </ul>
+              )}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+</section>

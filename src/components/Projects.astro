@@ -1,14 +1,45 @@
 ---
-import { getCollection } from "astro:content";
-import ProjectCard from "./ProjectCard.astro";
+import ExternalTextLink from "@/components/ExternalTextLink.astro";
+import { websitePortfolio as data } from "@/data/portfolio";
 
-const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const projects = [...data.projects].sort((a, b) => a.order - b.order);
 ---
-<section id="projects" class="mx-auto max-w-4xl px-6 py-24">
-  <h2 class="text-3xl font-medium">Projects</h2>
-  <div class="mt-8 grid gap-6 sm:grid-cols-3">
+<section id="projects" class="section-shell content-section wide-section" aria-labelledby="projects-title">
+  <div class="section-heading">
+    <h2 id="projects-title">Selected Work</h2>
+  </div>
+  <div class="project-grid">
     {projects.map((project) => (
-      <ProjectCard project={project} />
+      <article class="project-card">
+        <div class="project-card-content">
+          <h3>{project.title}</h3>
+          <dl class="project-evidence">
+            <div>
+              <dt>Context</dt>
+              <dd>{project.context}</dd>
+            </div>
+            {project.relationship && (
+              <div>
+                <dt>Involvement</dt>
+                <dd>{project.relationship}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Highlights</dt>
+              <dd>
+                <ul class="project-highlights">
+                  {project.highlights.map((highlight) => <li>{highlight}</li>)}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+          <ul class="project-links" aria-label={`${project.title} links`}>
+            {project.links.map((link) => (
+              <li><ExternalTextLink href={link.url}>{link.label}</ExternalTextLink></li>
+            ))}
+          </ul>
+        </div>
+      </article>
     ))}
   </div>
 </section>

@@ -1,64 +1,70 @@
-import { describe, it, expect } from "vitest";
-import { calculateAge, yearsSince, formatDateRange, parseToFullDate } from "./dates";
+import { describe, expect, it } from "vitest";
+import {
+  formatDateRange,
+  formatLongDate,
+  formatPartialDate,
+  isSupportedDate,
+  parseToFullDate,
+  yearsSince,
+} from "./dates";
 
-describe("parseToFullDate", () => {
-  it("pads a year-only date to January 1st", () => {
-    expect(parseToFullDate("2011")).toBe("2011-01-01");
+describe("isSupportedDate", () => {
+  it.each(["2011", "2020-02", "2000-01-15"])("accepts %s", (date) => {
+    expect(isSupportedDate(date)).toBe(true);
   });
 
-  it("pads a year-month date to the 1st of the month", () => {
-    expect(parseToFullDate("2020-02")).toBe("2020-02-01");
-  });
-
-  it("passes a full date through unchanged", () => {
-    expect(parseToFullDate("2020-02-15")).toBe("2020-02-15");
+  it.each(["20", "2020-2", "2020-13", "2020-02-30", "today"])("rejects %s", (date) => {
+    expect(isSupportedDate(date)).toBe(false);
   });
 });
 
-describe("calculateAge", () => {
-  it("returns the age when the birthday already happened this year", () => {
-    expect(calculateAge("2000-01-15", new Date("2026-06-21"))).toBe(26);
+describe("parseToFullDate", () => {
+  it("pads a year-only date to January 1", () => {
+    expect(parseToFullDate("2011")).toBe("2011-01-01");
   });
 
-  it("returns one less when the birthday has not happened yet this year", () => {
-    expect(calculateAge("2000-01-15", new Date("2027-01-14"))).toBe(26);
+  it("pads a year-month date to the first day", () => {
+    expect(parseToFullDate("2020-02")).toBe("2020-02-01");
   });
 
-  it("increments on the exact birthday", () => {
-    expect(calculateAge("2000-01-15", new Date("2027-01-15"))).toBe(27);
+  it("keeps a full date unchanged", () => {
+    expect(parseToFullDate("2020-02-15")).toBe("2020-02-15");
+  });
+
+  it("rejects an unsupported date", () => {
+    expect(() => parseToFullDate("2020-02-30")).toThrow("Unsupported date");
+  });
+});
+
+describe("date labels", () => {
+  it("formats each supported date precision", () => {
+    expect(formatPartialDate("2019")).toBe("2019");
+    expect(formatPartialDate("2020-02")).toBe("Feb 2020");
+  });
+
+  it("formats a full date for the CV", () => {
+    expect(formatLongDate("2000-01-15")).toBe("15 January 2000");
+  });
+
+  it("formats a completed date range", () => {
+    expect(formatDateRange("2014", "2019")).toBe("2014 – 2019");
+  });
+
+  it("collapses a date range with the same label", () => {
+    expect(formatDateRange("2018-07", "2018-07")).toBe("Jul 2018");
+  });
+
+  it("formats a current date range", () => {
+    expect(formatDateRange("2020-02")).toBe("Feb 2020 – Present");
   });
 });
 
 describe("yearsSince", () => {
-  it("counts full years elapsed since a year-month date", () => {
-    expect(yearsSince("2020-02", new Date("2026-06-21"))).toBe(6);
+  it("counts full years with UTC arithmetic", () => {
+    expect(yearsSince("2020-02", new Date("2026-06-21T00:00:00Z"))).toBe(6);
   });
 
-  it("does not count the current year if the anniversary has not happened yet", () => {
-    expect(yearsSince("2018-12", new Date("2026-06-21"))).toBe(7);
-  });
-
-  it("counts full years elapsed since a year-only date", () => {
-    expect(yearsSince("2011", new Date("2026-06-21"))).toBe(15);
-  });
-});
-
-describe("formatDateRange", () => {
-  it("formats a completed multi-year range with duration", () => {
-    expect(formatDateRange("2014", "2019")).toBe("2014 – 2019 (5 yrs)");
-  });
-
-  it("collapses a same-year entry to just that year", () => {
-    expect(formatDateRange("2018", "2018")).toBe("2018");
-  });
-
-  it("formats an ongoing year-month range as Present with duration", () => {
-    expect(formatDateRange("2020-02", undefined, new Date("2026-06-21"))).toBe(
-      "Feb 2020 – Present (6 yrs)"
-    );
-  });
-
-  it("uses the singular \"yr\" for a one-year range", () => {
-    expect(formatDateRange("2025", "2026")).toBe("2025 – 2026 (1 yr)");
+  it("waits for the UTC anniversary", () => {
+    expect(yearsSince("2018-12", new Date("2026-06-21T00:00:00Z"))).toBe(7);
   });
 });

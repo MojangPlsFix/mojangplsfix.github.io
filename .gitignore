@@ -4,6 +4,8 @@ cv.docx
 
 # build output
 dist/
+test-results/
+playwright-report/
 # generated types
 .astro/
 

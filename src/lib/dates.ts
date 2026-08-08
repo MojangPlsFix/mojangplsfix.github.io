@@ -1,61 +1,75 @@
+const PARTIAL_DATE_PATTERN = /^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+export function isSupportedDate(dateIso: string): boolean {
+  if (!PARTIAL_DATE_PATTERN.test(dateIso)) return false;
+
+  const [year, month, day] = dateIso.split("-").map(Number);
+  if (!day) return true;
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 export function parseToFullDate(dateIso: string): string {
-  const parts = dateIso.split("-");
-  const year = parts[0];
-  const month = parts[1] ?? "01";
-  const day = parts[2] ?? "01";
+  if (!isSupportedDate(dateIso)) {
+    throw new Error(`Unsupported date: ${dateIso}`);
+  }
+
+  const [year, month = "01", day = "01"] = dateIso.split("-");
   return `${year}-${month}-${day}`;
 }
 
-function formatPartialDate(dateIso: string): string {
-  const parts = dateIso.split("-");
-  const year = parts[0];
-  const month = parts[1];
-  if (!month) return year;
-  const monthNames = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-  ];
-  return `${monthNames[Number(month) - 1]} ${year}`;
+export function formatPartialDate(dateIso: string): string {
+  const [year, month] = parseToFullDate(dateIso).split("-");
+  if (dateIso.length === 4) return year;
+  return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
 }
 
-export function calculateAge(birthDateIso: string, asOf: Date = new Date()): number {
-  const birthDate = new Date(parseToFullDate(birthDateIso));
-  let age = asOf.getFullYear() - birthDate.getFullYear();
-  const hasNotHadBirthdayThisYear =
-    asOf.getMonth() < birthDate.getMonth() ||
-    (asOf.getMonth() === birthDate.getMonth() && asOf.getDate() < birthDate.getDate());
-  if (hasNotHadBirthdayThisYear) {
-    age -= 1;
-  }
-  return age;
+export function formatLongDate(dateIso: string): string {
+  const fullDate = parseToFullDate(dateIso);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${fullDate}T00:00:00Z`));
+}
+
+export function formatDateRange(startIso: string, endIso?: string): string {
+  const startLabel = formatPartialDate(startIso);
+  if (!endIso) return `${startLabel} – Present`;
+
+  const endLabel = formatPartialDate(endIso);
+  return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
 }
 
 export function yearsSince(dateIso: string, asOf: Date = new Date()): number {
-  const startDate = new Date(parseToFullDate(dateIso));
-  let years = asOf.getFullYear() - startDate.getFullYear();
-  const hasNotReachedAnniversaryThisYear =
-    asOf.getMonth() < startDate.getMonth() ||
-    (asOf.getMonth() === startDate.getMonth() && asOf.getDate() < startDate.getDate());
-  if (hasNotReachedAnniversaryThisYear) {
-    years -= 1;
-  }
-  return years;
-}
+  const startDate = new Date(`${parseToFullDate(dateIso)}T00:00:00Z`);
+  let years = asOf.getUTCFullYear() - startDate.getUTCFullYear();
+  const hasNotReachedAnniversary =
+    asOf.getUTCMonth() < startDate.getUTCMonth() ||
+    (asOf.getUTCMonth() === startDate.getUTCMonth() &&
+      asOf.getUTCDate() < startDate.getUTCDate());
 
-export function formatDateRange(
-  startIso: string,
-  endIso?: string,
-  asOf: Date = new Date()
-): string {
-  const startLabel = formatPartialDate(startIso);
-  if (!endIso) {
-    const years = yearsSince(startIso, asOf);
-    return `${startLabel} – Present (${years} ${years === 1 ? "yr" : "yrs"})`;
-  }
-  const endLabel = formatPartialDate(endIso);
-  if (startLabel === endLabel) {
-    return startLabel;
-  }
-  const years = yearsSince(startIso, new Date(parseToFullDate(endIso)));
-  return `${startLabel} – ${endLabel} (${years} ${years === 1 ? "yr" : "yrs"})`;
+  if (hasNotReachedAnniversary) years -= 1;
+  return years;
 }

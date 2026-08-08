@@ -1,0 +1,39 @@
+---
+import "../styles/cv.css";
+import { portfolio as data } from "@/data/portfolio";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${data.identity.name} | Curriculum Vitae`,
+  description = `Curriculum vitae for ${data.identity.name}, ${data.identity.role}.`,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(data.links.website);
+const canonicalUrl = new URL("/cv/", site).toString();
+---
+<!doctype html>
+<html lang="en" data-cv-document>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content={data.identity.name} />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <nav class="cv-toolbar" aria-label="CV actions">
+      <a href="/">Back to portfolio</a>
+      <a href="/cv.pdf" download="Fabian-Rossmann-CV.pdf">Download PDF</a>
+    </nav>
+    <main class="cv-document" data-cv-ready>
+      <slot />
+    </main>
+  </body>
+</html>

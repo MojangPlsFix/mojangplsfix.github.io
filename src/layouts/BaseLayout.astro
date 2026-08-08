@@ -1,42 +1,147 @@
 ---
 import "../styles/global.css";
-import { profile } from "@/data/profile";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import portraitImage from "@/assets/me.jpg";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { websitePortfolio as data } from "@/data/portfolio";
 
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
+
 const {
-  title = `${profile.name} — ${profile.title}`,
-  description = "Portfolio of Fabian Roßmann, Software Engineer.",
+  title = `${data.identity.name} | ${data.identity.role}`,
+  description = "Fabian Roßmann is an Austria-based software engineer building enterprise applications, CI/CD systems, and extensions for the Pi coding-agent harness.",
+  noindex = false,
 } = Astro.props;
+
+const site = Astro.site ?? new URL(data.links.website);
+const canonicalUrl = new URL(Astro.url.pathname, site).toString();
+const portraitUrl = new URL(portraitImage.src, site).toString();
+const [firstName, ...lastNameParts] = data.identity.name.split(" ");
+const lastName = lastNameParts.join(" ");
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${data.links.website}/#person`,
+      name: data.identity.name,
+      url: data.links.website,
+      image: portraitUrl,
+      jobTitle: data.identity.role,
+      email: `mailto:${data.identity.email}`,
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: data.identity.location,
+      },
+      sameAs: [data.links.github, data.links.linkedin],
+      knowsAbout: [
+        "Software engineering",
+        "Angular",
+        "C#/.NET",
+        "Java",
+        "Continuous integration and continuous delivery",
+        "Agentic development",
+        "Coding-agent harness engineering",
+        "Pi coding-agent extensions",
+        "Kubernetes",
+        ...data.skills.map((skill) => skill.name),
+      ],
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${data.links.website}/#portfolio`,
+      url: data.links.website,
+      name: title,
+      description,
+      mainEntity: { "@id": `${data.links.website}/#person` },
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="QPDbfYNerfpvG95j-CXuzXi5bQdlP_fkv84RBPSCYqg" />
-    <meta name="author" content={profile.name} />
+    <meta name="author" content={data.identity.name} />
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="software engineer, Angular, C#/.NET, Java, TypeScript, CI/CD, Kubernetes, coding-agent harness engineering, Pi Extensions" />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1b18" media="(prefers-color-scheme: dark)" />
+
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={`${data.identity.name} Portfolio`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={portraitUrl} />
+    <meta property="og:image:alt" content={data.identity.portrait.alt} />
+    <meta property="profile:first_name" content={firstName} />
+    <meta property="profile:last_name" content={lastName} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={portraitUrl} />
+    <meta name="twitter:image:alt" content={data.identity.portrait.alt} />
+
     <title>{title}</title>
     <script is:inline>
-      const theme =
-        localStorage.getItem("theme") ??
-        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.documentElement.classList.toggle("dark", theme === "dark");
+      (() => {
+        let theme;
+        try {
+          const savedTheme = window.localStorage.getItem("theme");
+          if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+        } catch {
+          // System preference remains the initial default when storage is blocked.
+        }
+        theme ??= window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
     </script>
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
+    ></script>
   </head>
-  <body>
-    <header class="fixed right-4 top-4 z-50">
-      <ThemeToggle client:load />
-    </header>
-    <slot />
-    <footer class="py-10 text-center text-sm text-muted-foreground">
-      {`© ${new Date().getFullYear()} ${profile.name}`}
+  <body id="top">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <SiteHeader />
+    <main id="main-content">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="section-shell footer-inner">
+        <p>© {new Date().getFullYear()} {data.identity.name}</p>
+        <a href="#top">Back to top</a>
+      </div>
     </footer>
+    <script>
+      const skipLink = document.querySelector<HTMLAnchorElement>(".skip-link");
+      const mainContent = document.querySelector<HTMLElement>("#main-content");
+
+      skipLink?.addEventListener("click", () => {
+        if (!mainContent) return;
+
+        mainContent.tabIndex = -1;
+        mainContent.addEventListener(
+          "blur",
+          () => mainContent.removeAttribute("tabindex"),
+          { once: true },
+        );
+        mainContent.focus();
+      });
+    </script>
   </body>
 </html>
