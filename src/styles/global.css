@@ -227,7 +227,7 @@ h4 {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   width: 100%;
-  max-width: calc(var(--wide-width) + 2rem);
+  max-width: 84rem;
   min-height: 4.5rem;
   padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
   margin-inline: auto;
@@ -314,6 +314,7 @@ h4 {
   min-width: 0;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   grid-column: 2;
   gap: 0.5rem;
 }
@@ -331,6 +332,79 @@ h4 {
 .header-utility-link:hover {
   color: var(--text);
   text-decoration: underline;
+}
+
+.language-switcher {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 680;
+  line-height: 1;
+}
+
+.language-switcher a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-small);
+  text-decoration: none;
+}
+
+.language-switcher a:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.language-switcher a[aria-current="page"] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.12em;
+}
+
+.desktop-language-switcher {
+  display: none;
+}
+
+.language-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.85rem;
+  padding: 0.55rem max(1rem, env(safe-area-inset-right)) 0.55rem max(1rem, env(safe-area-inset-left));
+  border-block-end: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.language-suggestion[hidden] {
+  display: none;
+}
+
+.language-suggestion p {
+  margin: 0;
+}
+
+.language-suggestion a,
+.language-suggestion button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.35rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--accent-hover);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .theme-toggle {
@@ -1073,7 +1147,7 @@ html[data-theme="dark"] .theme-icon-sun {
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   .header-inner {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
@@ -1095,7 +1169,8 @@ html[data-theme="dark"] .theme-icon-sun {
     grid-column: 3;
   }
 
-  .header-utility-link {
+  .header-utility-link,
+  .desktop-language-switcher {
     display: flex;
   }
 

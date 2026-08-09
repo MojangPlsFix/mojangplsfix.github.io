@@ -1,20 +1,24 @@
 ---
-import { skillGroupOrder, websitePortfolio as data } from "@/data/portfolio";
 import TechnologyLabel from "@/components/icons/TechnologyLabel.astro";
+import { skillGroupIds, type WebsitePortfolio } from "@/data/portfolio";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  data: WebsitePortfolio;
+  messages: Messages;
+}
+
+const { data, messages } = Astro.props;
 ---
 <section id="skills" class="section-shell content-section" aria-labelledby="skills-title">
-  <div class="section-heading">
-    <h2 id="skills-title">Skills</h2>
-  </div>
+  <div class="section-heading"><h2 id="skills-title">{messages.skills.title}</h2></div>
   <div class="skill-groups">
-    {skillGroupOrder.map((group) => (
-      <section class="skill-group" aria-labelledby={`skill-${group.toLowerCase().replaceAll(" ", "-")}`}>
-        <h3 id={`skill-${group.toLowerCase().replaceAll(" ", "-")}`}>{group}</h3>
+    {skillGroupIds.map((groupId) => (
+      <section class="skill-group" aria-labelledby={`skill-${groupId}`}>
+        <h3 id={`skill-${groupId}`}>{data.skillGroupLabels[groupId]}</h3>
         <ul class="tag-list">
-          {data.skills.filter((skill) => skill.group === group).map((skill) => (
-            <li data-has-icon={skill.icon ? "true" : undefined}>
-              <TechnologyLabel skill={skill} />
-            </li>
+          {data.skills.filter((skill) => skill.groupId === groupId).map((skill) => (
+            <li data-has-icon={skill.icon ? "true" : undefined}><TechnologyLabel skill={skill} /></li>
           ))}
         </ul>
       </section>

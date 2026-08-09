@@ -1,0 +1,190 @@
+---
+import { getWebsitePortfolio } from "@/data/portfolio";
+import type { Locale } from "@/i18n/config";
+import { pathFor } from "@/i18n/config";
+import { messages as dictionaries } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import "@/styles/cv-builder.css";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const data = getWebsitePortfolio(locale);
+const messages = dictionaries[locale];
+const builderConfig = {
+  interfaceLocale: locale,
+  messages,
+  documentMessages: {
+    en: dictionaries.en.document,
+    de: dictionaries.de.document,
+  },
+};
+---
+<BaseLayout locale={locale} route="builder" data={data} messages={messages} mainClass="builder-main">
+  <section class="builder-intro section-shell" aria-labelledby="builder-title">
+    <div>
+      <h1 id="builder-title">{messages.builder.title}</h1>
+      <p>{messages.builder.intro}</p>
+    </div>
+    <p class="builder-privacy-note">{messages.builder.privacy}</p>
+  </section>
+
+  <noscript>
+    <section class="builder-noscript section-shell" aria-labelledby="builder-noscript-title">
+      <h2 id="builder-noscript-title">{messages.builder.noScriptTitle}</h2>
+      <p>{messages.builder.noScriptText}</p>
+      <a class="button" href={pathFor(locale, "portfolio")}>{messages.builder.returnPortfolio}</a>
+    </section>
+  </noscript>
+
+  <div class="builder-app" hidden data-builder-app data-interface-locale={locale}>
+    <div class="builder-command-bar" aria-label={messages.hero.actionsLabel}>
+      <div class="builder-tabs" role="tablist" aria-label={messages.builder.tabList}>
+        <button type="button" role="tab" id="builder-edit-tab" aria-controls="builder-editor-panel" aria-selected="true" data-builder-tab="edit">{messages.builder.editTab}</button>
+        <button type="button" role="tab" id="builder-preview-tab" aria-controls="builder-preview-panel" aria-selected="false" tabindex="-1" data-builder-tab="preview">{messages.builder.previewTab}</button>
+      </div>
+      <div class="builder-status-cluster">
+        <p data-save-status role="status" aria-live="polite">{messages.builder.saving}</p>
+        <p data-fit-status role="status" aria-live="polite" tabindex="-1">{messages.builder.fitChecking}</p>
+        <p class="sr-only" data-export-status aria-live="polite">{messages.builder.incomplete}</p>
+      </div>
+      <button class="button builder-print-button" type="button" data-print>{messages.builder.print}</button>
+    </div>
+
+    <p class="builder-storage-warning" data-storage-warning role="alert" hidden></p>
+
+    <div class="builder-workspace">
+      <section class="builder-editor-panel" id="builder-editor-panel" role="tabpanel" aria-labelledby="builder-edit-tab">
+        <div class="builder-panel-heading">
+          <h2>{messages.builder.editorTitle}</h2>
+          <p>{messages.builder.privacy}</p>
+        </div>
+        <div class="builder-validation-summary" data-validation-summary role="alert" tabindex="-1" hidden></div>
+        <form data-builder-form novalidate>
+          <section class="builder-form-section" aria-labelledby="builder-settings-title">
+            <h3 id="builder-settings-title">{messages.builder.documentSettings}</h3>
+            <div class="builder-field">
+              <label for="document-language">{messages.builder.documentLanguage}</label>
+              <select id="document-language" name="document-language">
+                <option value="en">{messages.builder.englishDocument}</option>
+                <option value="de">{messages.builder.germanDocument}</option>
+              </select>
+              <p class="builder-field-help">{messages.builder.documentLanguageHelp}</p>
+            </div>
+            <fieldset class="builder-accent-fieldset">
+              <legend>{messages.builder.accent}</legend>
+              <p class="builder-field-help">{messages.builder.accentHelp}</p>
+              <div class="builder-accent-grid">
+                {(["terracotta", "navy", "forest", "plum", "graphite"] as const).map((accent) => (
+                  <label class="builder-accent-option" data-accent={accent}>
+                    <input type="radio" name="accent" value={accent} />
+                    <span class="builder-accent-swatch" aria-hidden="true"></span>
+                    <span>{messages.builder.accents[accent]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-identity-title">
+            <h3 id="builder-identity-title">{messages.builder.identity}</h3>
+            <div class="builder-field-grid">
+              <div class="builder-field builder-field-wide">
+                <label for="identity-name">{messages.builder.name} <span aria-hidden="true">*</span></label>
+                <input id="identity-name" name="identity-name" autocomplete="name" placeholder={messages.builder.namePlaceholder} required />
+              </div>
+              <div class="builder-field builder-field-wide">
+                <label for="identity-headline">{messages.builder.headline} <span aria-hidden="true">*</span></label>
+                <input id="identity-headline" name="identity-headline" autocomplete="organization-title" placeholder={messages.builder.headlinePlaceholder} required />
+              </div>
+              <div class="builder-field"><label for="identity-email">{messages.builder.email}</label><input id="identity-email" name="identity-email" type="email" autocomplete="email" /></div>
+              <div class="builder-field"><label for="identity-phone">{messages.builder.phone}</label><input id="identity-phone" name="identity-phone" type="tel" autocomplete="tel" /></div>
+              <div class="builder-field builder-field-wide"><label for="identity-location">{messages.builder.location}</label><input id="identity-location" name="identity-location" autocomplete="address-level2" /></div>
+            </div>
+            <div class="builder-photo-field">
+              <div class="builder-field">
+                <label for="builder-photo">{messages.builder.photo}</label>
+                <input id="builder-photo" name="builder-photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                <p class="builder-field-help">{messages.builder.photoHelp}</p>
+              </div>
+              <button class="builder-small-button" type="button" data-remove-photo hidden>{messages.builder.removePhoto}</button>
+            </div>
+            <h4 class="builder-subheading">{messages.builder.professionalLinks}</h4>
+            <div class="builder-repeatable-list" data-list="links"></div>
+            <button class="builder-add-button" type="button" data-add="links">{messages.builder.addLink}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-profile-title">
+            <h3 id="builder-profile-title">{messages.builder.profile}</h3>
+            <div class="builder-field">
+              <label class="sr-only" for="builder-profile">{messages.builder.profile}</label>
+              <textarea id="builder-profile" name="builder-profile" rows="5"></textarea>
+              <p class="builder-field-help">{messages.builder.profileHelp}</p>
+            </div>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-experience-title">
+            <h3 id="builder-experience-title">{messages.builder.experience}</h3>
+            <div class="builder-repeatable-list" data-list="experience"></div>
+            <button class="builder-add-button" id="add-experience" type="button" data-add="experience">{messages.builder.addExperience}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-education-title">
+            <h3 id="builder-education-title">{messages.builder.education}</h3>
+            <div class="builder-repeatable-list" data-list="education"></div>
+            <button class="builder-add-button" type="button" data-add="education">{messages.builder.addEducation}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-skills-title">
+            <h3 id="builder-skills-title">{messages.builder.skillGroups}</h3>
+            <div class="builder-repeatable-list" data-list="skillGroups"></div>
+            <button class="builder-add-button" type="button" data-add="skillGroups">{messages.builder.addSkillGroup}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-languages-title">
+            <h3 id="builder-languages-title">{messages.builder.languages}</h3>
+            <div class="builder-repeatable-list" data-list="languages"></div>
+            <button class="builder-add-button" type="button" data-add="languages">{messages.builder.addLanguage}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-qualifications-title">
+            <h3 id="builder-qualifications-title">{messages.builder.qualifications}</h3>
+            <div class="builder-repeatable-list" data-list="qualifications"></div>
+            <button class="builder-add-button" type="button" data-add="qualifications">{messages.builder.addQualification}</button>
+          </section>
+
+          <section class="builder-form-section" aria-labelledby="builder-interests-title">
+            <h3 id="builder-interests-title">{messages.builder.interests}</h3>
+            <div class="builder-repeatable-list" data-list="interests"></div>
+            <button class="builder-add-button" type="button" data-add="interests">{messages.builder.addInterest}</button>
+          </section>
+
+          <div class="builder-danger-zone">
+            <button class="builder-delete-button" type="button" data-delete-draft>{messages.builder.deleteDraft}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="builder-preview-panel" id="builder-preview-panel" role="tabpanel" aria-labelledby="builder-preview-tab">
+        <div class="builder-panel-heading builder-preview-heading"><h2>{messages.builder.previewTitle}</h2></div>
+        <div class="builder-preview-viewport" data-preview-viewport>
+          <div class="builder-preview-scaler" data-preview-scaler>
+            <article class="builder-cv-paper" data-cv-preview data-density="standard" aria-label={messages.builder.previewTitle}></article>
+          </div>
+        </div>
+        <aside class="builder-print-instructions" aria-labelledby="builder-print-instructions-title">
+          <h3 id="builder-print-instructions-title">{messages.builder.printInstructionsTitle}</h3>
+          <p>{messages.builder.printInstructions}</p>
+        </aside>
+      </section>
+    </div>
+  </div>
+
+  <script id="cv-builder-config" type="application/json" is:inline set:html={JSON.stringify(builderConfig).replaceAll("<", "\\u003c")}></script>
+  <script>
+    import { startCvBuilder } from "@/lib/cv-builder/app";
+    const configNode = document.querySelector<HTMLScriptElement>("#cv-builder-config");
+    if (configNode?.textContent) {
+      void startCvBuilder(JSON.parse(configNode.textContent)).catch((error) => console.error("CV builder failed to start.", error));
+    }
+  </script>
+</BaseLayout>

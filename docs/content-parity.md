@@ -1,6 +1,18 @@
 # Content parity inventory
 
-This inventory records the approved facts for the website, CV page, and PDF. `src/data/portfolio.ts` is the shared source.
+This inventory records the approved facts for both portfolio languages, both Fabian CV pages, and both PDF files. `src/data/portfolio.ts` is the shared source.
+
+## Locale parity
+
+English uses `/`, `/cv/`, and `/cv-builder/`. German uses `/de/`, `/de/cv/`, and `/de/cv-builder/`.
+
+Dates, IDs, URLs, order, and private values come from one locale-neutral fact record. English and German copy use the same IDs and array lengths.
+
+A translation can change wording, but it cannot change a fact. The German portfolio and Fabian CV copy remain marked for Fabian’s final language review.
+
+Section IDs stay the same in both languages. The language switch keeps the equivalent route and current section hash.
+
+The interface language does not control the CV builder document language. The document setting changes standard labels only. It does not translate user text.
 
 ## Identity and contact
 
@@ -121,6 +133,16 @@ The CV presents German as native and English as `C1 — Advanced` in a full-widt
 
 The website includes AI, PC hardware, and tinkering. The CV omits personal interests.
 
+## Public CV builder boundary
+
+The public CV builder starts with no personal content. It does not load Fabian’s CV data into the draft or preview.
+
+The builder can store user-entered personal data and a resized photo in IndexedDB. This data stays on the current origin. It does not become part of static HTML, metadata, the sitemap, or Fabian’s portfolio data.
+
+Placeholder text can appear in form controls and the empty screen preview. Print CSS removes placeholder content. Validation prevents export until the required user fields exist.
+
+The Delete saved draft action clears the draft and photo. If IndexedDB is not available, the draft remains in memory for the current page session.
+
 ## Removed CV data
 
 The shared data does not contain these obsolete items:
@@ -144,6 +166,14 @@ The CV uses six icons in the contact row. No CV section uses an icon.
 
 ## Output destinations
 
-The home page uses `websitePortfolio`, which excludes `cvOnly` data. The `/cv/` page uses the complete portfolio object. Header CV actions download `/cv.pdf` as `Fabian-Rossmann-CV.pdf`; the Contact section also offers a quieter link to the browser CV. Production serves the built PDF from `dist/`, while the Astro development server exposes the same generated artifact instead of an HTML fallback.
+English and German public pages use `getWebsitePortfolio(locale)`. This projection excludes all `cvOnly` data in both languages.
 
-The build creates one semantic A4 PDF page at `dist/cv.pdf`. The `/cv/` screen preview includes a Back to portfolio and Download PDF toolbar that is absent from print. The generator checks the DOM page, PDF page, media box, resources, overflow, required text, toolbar print visibility, and excessive unused bottom space.
+The `/cv/` and `/de/cv/` pages use the complete localized portfolio. Both routes use `noindex, nofollow`. The sitemap excludes both CV routes.
+
+English CV actions download `/cv.pdf` as `Fabian-Rossmann-CV.pdf`. German actions download `/de/cv.pdf` as `Fabian-Rossmann-Lebenslauf.pdf`.
+
+The build creates one semantic A4 page at `dist/cv.pdf` and one at `dist/de/cv.pdf`. Each screen preview has a localized toolbar that print media removes.
+
+The generator checks each DOM page, PDF page, media box, resource, language marker, required text, overflow, clipping, and unused bottom space. It also checks that the two PDF files differ.
+
+The public CV builder prints its validated preview through the browser. It does not modify or replace Fabian’s two generated PDF files.

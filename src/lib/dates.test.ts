@@ -57,6 +57,12 @@ describe("date labels", () => {
   it("formats a current date range", () => {
     expect(formatDateRange("2020-02")).toBe("Feb 2020 – Present");
   });
+
+  it("uses Austrian German month names and the localized present label", () => {
+    expect(formatPartialDate("2020-02", "de")).toBe("Feb. 2020");
+    expect(formatLongDate("2000-01-15", "de")).toBe("15. Jänner 2000");
+    expect(formatDateRange("2020-02", undefined, "de")).toBe("Feb. 2020 – Heute");
+  });
 });
 
 describe("yearsSince", () => {

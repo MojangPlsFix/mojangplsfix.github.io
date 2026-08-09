@@ -1,0 +1,25 @@
+---
+import Background from "@/components/Background.astro";
+import Contact from "@/components/Contact.astro";
+import Experience from "@/components/Experience.astro";
+import HeroProfile from "@/components/HeroProfile.astro";
+import Projects from "@/components/Projects.astro";
+import Skills from "@/components/Skills.astro";
+import { getWebsitePortfolio } from "@/data/portfolio";
+import type { Locale } from "@/i18n/config";
+import { messages as dictionaries } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const data = getWebsitePortfolio(locale);
+const messages = dictionaries[locale];
+---
+<BaseLayout locale={locale} route="portfolio" data={data} messages={messages}>
+  <HeroProfile data={data} messages={messages} />
+  <Experience locale={locale} data={data} messages={messages} />
+  <Projects data={data} messages={messages} />
+  <Skills data={data} messages={messages} />
+  <Background locale={locale} data={data} messages={messages} />
+  <Contact locale={locale} data={data} messages={messages} />
+</BaseLayout>

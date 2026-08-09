@@ -1,22 +1,27 @@
 ---
 import "../styles/cv.css";
-import { portfolio as data } from "@/data/portfolio";
+import LanguageSuggestion from "@/components/LanguageSuggestion.astro";
+import LanguageSwitcher from "@/components/LanguageSwitcher.astro";
+import type { Portfolio } from "@/data/portfolio";
+import { localeInfo, pathFor, pdfDownloadNameFor, pdfPathFor, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 
 interface Props {
+  locale: Locale;
+  data: Portfolio;
+  messages: Messages;
   title?: string;
   description?: string;
 }
 
-const {
-  title = `${data.identity.name} | Curriculum Vitae`,
-  description = `Curriculum vitae for ${data.identity.name}, ${data.identity.role}.`,
-} = Astro.props;
-
+const { locale, data, messages, title = messages.seo.cvTitle, description = messages.seo.cvDescription } = Astro.props;
 const site = Astro.site ?? new URL(data.links.website);
-const canonicalUrl = new URL("/cv/", site).toString();
+const canonicalUrl = new URL(pathFor(locale, "cv"), site).toString();
+const englishUrl = new URL(pathFor("en", "cv"), site).toString();
+const germanUrl = new URL(pathFor("de", "cv"), site).toString();
 ---
 <!doctype html>
-<html lang="en" data-cv-document>
+<html lang={localeInfo[locale].htmlLang} data-cv-document>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,16 +29,19 @@ const canonicalUrl = new URL("/cv/", site).toString();
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={englishUrl} />
+    <link rel="alternate" hreflang="de-AT" href={germanUrl} />
+    <link rel="alternate" hreflang="x-default" href={englishUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>
   <body>
-    <nav class="cv-toolbar" aria-label="CV actions">
-      <a href="/">Back to portfolio</a>
-      <a href="/cv.pdf" download="Fabian-Rossmann-CV.pdf">Download PDF</a>
+    <nav class="cv-toolbar" aria-label={messages.cv.actions}>
+      <a href={pathFor(locale, "portfolio")}>{messages.cv.backToPortfolio}</a>
+      <LanguageSwitcher locale={locale} route="cv" messages={messages} />
+      <a href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>{messages.cv.downloadPdf}</a>
     </nav>
-    <main class="cv-document" data-cv-ready>
-      <slot />
-    </main>
+    <LanguageSuggestion locale={locale} route="cv" messages={messages} />
+    <main class="cv-document" data-cv-ready><slot /></main>
   </body>
 </html>

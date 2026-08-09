@@ -2,35 +2,41 @@
 import { Download, Mail } from "@lucide/astro";
 import { siGithub, siLinkedin } from "simple-icons";
 import BrandIcon from "@/components/icons/BrandIcon.astro";
-import { websitePortfolio as data } from "@/data/portfolio";
+import type { WebsitePortfolio } from "@/data/portfolio";
+import { pathFor, pdfDownloadNameFor, pdfPathFor, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  locale: Locale;
+  data: WebsitePortfolio;
+  messages: Messages;
+}
+
+const { locale, data, messages } = Astro.props;
 ---
 <section id="contact" class="section-shell content-section contact-section" aria-labelledby="contact-title">
-  <div class="section-heading">
-    <h2 id="contact-title">Contact</h2>
-  </div>
+  <div class="section-heading"><h2 id="contact-title">{messages.contact.title}</h2></div>
   <address class="contact-links">
     <a href={`mailto:${data.identity.email}`}>
-      <span class="contact-link-label"><Mail size={20} aria-hidden="true" /><span>Email</span></span>
+      <span class="contact-link-label"><Mail size={20} aria-hidden="true" /><span>{messages.contact.email}</span></span>
       <strong>{data.identity.email}</strong>
     </a>
     <a href={data.links.github} target="_blank" rel="noreferrer">
       <span class="contact-link-label"><BrandIcon icon={siGithub} size={20} /><span>GitHub</span></span>
-      <strong>View GitHub profile</strong>
-      <span class="sr-only"> (opens in a new tab)</span>
+      <strong>{messages.contact.viewGithub}</strong><span class="sr-only">{messages.site.opensNewTab}</span>
     </a>
     <a href={data.links.linkedin} target="_blank" rel="noreferrer">
       <span class="contact-link-label"><BrandIcon icon={siLinkedin} size={20} /><span>LinkedIn</span></span>
-      <strong>View LinkedIn profile</strong>
-      <span class="sr-only"> (opens in a new tab)</span>
+      <strong>{messages.contact.viewLinkedin}</strong><span class="sr-only">{messages.site.opensNewTab}</span>
     </a>
   </address>
   <div class="cv-actions">
     <p class="cv-download">
-      <a class="button button-secondary" href="/cv.pdf" download="Fabian-Rossmann-CV.pdf">
-        <Download size={19} aria-hidden="true" />
-        <span>Download CV as PDF</span>
+      <a class="button button-secondary" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
+        <Download size={19} aria-hidden="true" /><span>{messages.site.downloadCvPdf}</span>
       </a>
     </p>
-    <a class="text-link cv-browser-link" href="/cv/">View CV in browser</a>
+    <a class="text-link cv-browser-link" href={pathFor(locale, "cv")}>{messages.contact.viewCv}</a>
+    <a class="text-link cv-browser-link" href={pathFor(locale, "builder")}>{messages.contact.buildCv}</a>
   </div>
 </section>

@@ -28,6 +28,11 @@ colors:
   sea-glass-focus: "#75d4dc"
   cv-terracotta: "#8d3525"
   cv-border: "#d7b8aa"
+  cv-paper: "#fffdf9"
+  cv-navy: "#243f66"
+  cv-forest: "#28513d"
+  cv-plum: "#60364f"
+  cv-graphite: "#41464c"
 typography:
   display:
     fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
@@ -68,6 +73,41 @@ typography:
     fontSize: "1rem"
     fontWeight: 680
     lineHeight: 1.15
+  builderDisplay:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "clamp(2.35rem, 5vw, 4.25rem)"
+    fontWeight: 680
+    lineHeight: 1.08
+  builderNoScript:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "2rem"
+    fontWeight: 680
+    lineHeight: 1.08
+  builderPanelTitle:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "1.55rem"
+    fontWeight: 680
+    lineHeight: 1.08
+  builderSection:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "1.18rem"
+    fontWeight: 680
+    lineHeight: 1.08
+  builderIntro:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "1.08rem"
+    fontWeight: 400
+    lineHeight: 1.65
+  builderLabel:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "0.88rem"
+    fontWeight: 670
+    lineHeight: 1.35
+  builderStatus:
+    fontFamily: '"Geist Variable", "Helvetica Neue", Arial, sans-serif'
+    fontSize: "0.82rem"
+    fontWeight: 400
+    lineHeight: 1.35
 rounded:
   focus: "0.2rem"
   sm: "0.5rem"
@@ -202,6 +242,8 @@ The print CV uses the same warm family in a denser form: warm white paper, dark 
 
 The print CV uses the same family at a readable 10pt body size with a 26pt identity heading, 11.5pt uppercase section headings, and 10.1pt entry titles. Its density is specific to A4 output and must not be transferred to the website.
 
+The CV builder uses a fixed product type scale. Form labels, status text, and controls do not use fluid display sizing. The generated document keeps a 9.5pt body floor in both density modes.
+
 **The One Typeface Rule.** Use the Geist Variable family for both expression and utility; create contrast through disciplined hierarchy, not a decorative second face.
 
 ## Layout
@@ -270,7 +312,47 @@ Components are compact and workmanlike: clear borders, strong labels, modest cur
 - The portrait has no overlaid caption; identity belongs to the header and hero heading.
 - The portrait is a signature identity object; do not repeat this layered treatment on generic cards.
 
-**The Local Feedback Rule.** State changes affect the control being used through color, border, outline, or a 1px lift; they do not animate surrounding layout.
+**The Local Feedback Rule.** State changes affect the control being used through color, border, outline, or a 1px lift. They do not animate surrounding layout.
+
+## CV Builder Workspace
+
+The CV builder is an Operate-mode workspace inside the existing visual system. It uses familiar form controls and keeps the task state visible. Brand expression comes from the parchment canvas, clay borders, terracotta actions, and exact spacing.
+
+### Form pattern
+
+The editor is one bordered surface with sections divided by hairlines. Each section has one heading and a compact field grid. Repeatable records use a small fieldset boundary because the boundary explains which move and remove controls affect which record.
+
+Inputs use the strong clay border, warm raised surface, 0.5rem radius, and a 44px minimum height. Labels stay above controls. Help text follows the related control and uses the muted text color.
+
+Add controls use a quiet outlined treatment. Move and remove controls keep visible text and native disabled states. The full draft deletion control sits alone after the form and does not imitate the primary print action.
+
+### Preview pattern
+
+The preview is a physical A4 paper object on screen. It uses warm white paper, a measured shadow, and the selected print accent. Website theme changes never make the paper dark.
+
+At desktop widths, the editor and preview share a split workspace. The preview panel stays sticky while the editor scrolls. The paper scales to the available panel width without changing its measured A4 layout.
+
+The printed document uses the same DOM as the preview. Print media removes the site header, editor, status controls, instructions, shadows, and placeholder text. It emits one 210mm by 297mm page.
+
+### Accent selector pattern
+
+The selector contains five named presets: terracotta, navy, forest, plum, and graphite. Each option combines a native radio control, one color swatch, and a visible name.
+
+The accent changes section headings, rules, and list markers only. It does not change paper color, body text, type, spacing, or section order. Each preset has at least 4.5:1 contrast on the print paper.
+
+### Fit status pattern
+
+The command bar shows save state, fit state, and the print action together. Save state uses Saved, Saving, or Session only. Fit state announces standard fit, compact fit, or the first section that exceeds one page.
+
+Standard spacing always runs first. Compact spacing reduces gaps and page insets only. It keeps the same type size and content. If compact spacing fails, the print action becomes unavailable until the user shortens the named section.
+
+Required-field errors appear in a summary and move focus to the first field that needs attention. Storage warnings remain visible near the workspace and explain that the draft now exists only in memory.
+
+### Mobile workspace pattern
+
+At widths below 64rem, Edit and Preview become native tab controls. Only the selected panel appears. Arrow keys move between the tabs.
+
+The command bar stays near the top and keeps the fit state and print action available. The A4 preview scales inside a bounded scroll surface. Controls and labels can wrap at 200 percent text size without horizontal page overflow.
 
 ## Do's and Don'ts
 

@@ -285,7 +285,7 @@ describe("restrained icon implementation", () => {
     const sources = [
       readSource("../components/icons/TechnologyLabel.astro"),
       readSource("../components/Contact.astro"),
-      readSource("../pages/cv.astro"),
+      readSource("../components/pages/CvPage.astro"),
     ];
     expect(sources[0]).toContain("siKubernetes");
     expect(sources[0]).toContain("siOpenai");
@@ -300,7 +300,7 @@ describe("restrained icon implementation", () => {
       readSource("../components/SiteHeader.astro"),
       readSource("../components/ExternalTextLink.astro"),
       readSource("../components/Contact.astro"),
-      readSource("../pages/cv.astro"),
+      readSource("../components/pages/CvPage.astro"),
     ];
     expect(iconSources.every((source) => source.includes('from "@lucide/astro"'))).toBe(true);
 
@@ -328,7 +328,7 @@ describe("optimized portrait implementation", () => {
   it("uses Astro assets instead of raw image elements", () => {
     const imageSources = [
       readSource("../components/HeroProfile.astro"),
-      readSource("../pages/cv.astro"),
+      readSource("../components/pages/CvPage.astro"),
     ];
     for (const source of imageSources) {
       expect(source).toContain('import { Image } from "astro:assets"');

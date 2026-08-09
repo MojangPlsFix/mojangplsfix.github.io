@@ -1,21 +1,29 @@
 ---
 import { Image } from "astro:assets";
 import portraitImage from "@/assets/me.jpg";
-import { websitePortfolio as data } from "@/data/portfolio";
+import type { WebsitePortfolio } from "@/data/portfolio";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  data: WebsitePortfolio;
+  messages: Messages;
+}
+
+const { data, messages } = Astro.props;
 ---
 <section id="about" class="hero section-shell" aria-labelledby="hero-title">
   <div class="hero-copy">
     <h1 id="hero-title">{data.identity.name}</h1>
     <blockquote class="hero-quote">
-      <p>“Simplicity does not precede complexity, but follows it.”</p>
-      <footer>— <span>Alan Perlis</span></footer>
+      <p>{messages.hero.quote}</p>
+      <footer>— <span>{messages.hero.quoteAuthor}</span></footer>
     </blockquote>
     <div class="hero-summary">
       {data.biography.map((paragraph) => <p>{paragraph}</p>)}
     </div>
-    <div class="hero-actions" aria-label="Portfolio actions">
-      <a class="button" href="#experience">Review experience</a>
-      <a class="text-link" href="#projects">View selected work</a>
+    <div class="hero-actions" aria-label={messages.hero.actionsLabel}>
+      <a class="button" href="#experience">{messages.hero.experienceAction}</a>
+      <a class="text-link" href="#projects">{messages.hero.projectsAction}</a>
     </div>
   </div>
   <figure class="portrait-frame">

@@ -1,24 +1,36 @@
 ---
 import { Download, Menu, Moon, Sun } from "@lucide/astro";
-import { websitePortfolio as data } from "@/data/portfolio";
+import LanguageSwitcher from "@/components/LanguageSwitcher.astro";
+import { pathFor, pdfDownloadNameFor, pdfPathFor, type Locale, type LocalizedRoute } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
+import type { WebsitePortfolio } from "@/data/portfolio";
 
+interface Props {
+  locale: Locale;
+  route: LocalizedRoute;
+  data: WebsitePortfolio;
+  messages: Messages;
+}
+
+const { locale, route, data, messages } = Astro.props;
+const homePath = pathFor(locale, "portfolio");
 const navigation = [
-  { id: "experience", label: "Experience", href: "/#experience" },
-  { id: "projects", label: "Selected Work", href: "/#projects" },
-  { id: "background", label: "Background", href: "/#background" },
-  { id: "contact", label: "Contact", href: "/#contact" },
+  { id: "experience", label: messages.site.experience, href: `${homePath}#experience` },
+  { id: "projects", label: messages.site.selectedWork, href: `${homePath}#projects` },
+  { id: "background", label: messages.site.background, href: `${homePath}#background` },
+  { id: "contact", label: messages.site.contact, href: `${homePath}#contact` },
 ];
 ---
 <header class="site-header">
   <div class="header-inner">
     <div class="header-zone header-zone-start">
-      <a class="identity-link" href="/" aria-label={`${data.identity.name}, home`}>
+      <a class="identity-link" href={homePath} aria-label={messages.site.homeLabel}>
         <span>{data.identity.name}</span>
         <small>{data.identity.role}<span aria-hidden="true"> · </span>{data.identity.location}</small>
       </a>
     </div>
 
-    <nav class="desktop-nav header-zone header-zone-center" aria-label="Main navigation">
+    <nav class="desktop-nav header-zone header-zone-center" aria-label={messages.site.mainNavigation}>
       <ul>
         {navigation.map((item) => (
           <li><a href={item.href} data-section-link={item.id}>{item.label}</a></li>
@@ -26,29 +38,35 @@ const navigation = [
       </ul>
     </nav>
 
-    <div class="header-actions header-zone header-zone-end" aria-label="Portfolio utilities">
-      <a class="header-utility-link" href="/cv.pdf" download="Fabian-Rossmann-CV.pdf">
-        <Download size={17} aria-hidden="true" />
-        <span>Download CV</span>
+    <div class="header-actions header-zone header-zone-end" aria-label={messages.site.utilities}>
+      <a class="header-utility-link header-builder-link" href={pathFor(locale, "builder")}>
+        <span>{messages.site.cvBuilder}</span>
       </a>
+      <a class="header-utility-link" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
+        <Download size={17} aria-hidden="true" />
+        <span>{messages.site.downloadCv}</span>
+      </a>
+      <LanguageSwitcher locale={locale} route={route} messages={messages} class="desktop-language-switcher" />
       <button
         class="theme-toggle"
         type="button"
         data-theme-toggle
-        aria-label="Switch color theme"
+        data-label-light={messages.site.switchToLight}
+        data-label-dark={messages.site.switchToDark}
+        aria-label={messages.site.switchToDark}
       >
         <Moon class="theme-icon theme-icon-moon" size={19} aria-hidden="true" />
         <Sun class="theme-icon theme-icon-sun" size={19} aria-hidden="true" />
       </button>
 
       <details class="mobile-menu">
-        <summary aria-label="Open navigation menu">
+        <summary aria-label={messages.site.openMenu}>
           <Menu size={18} aria-hidden="true" />
-          <span>Menu</span>
+          <span>{messages.site.menu}</span>
         </summary>
         <div class="mobile-menu-panel">
-          <nav aria-label="Mobile navigation">
-            <p class="mobile-menu-label">Navigate</p>
+          <nav aria-label={messages.site.mobileNavigation}>
+            <p class="mobile-menu-label">{messages.site.navigate}</p>
             <ul>
               {navigation.map((item) => (
                 <li><a href={item.href} data-section-link={item.id}>{item.label}</a></li>
@@ -56,11 +74,15 @@ const navigation = [
             </ul>
           </nav>
           <div class="mobile-menu-utilities">
-            <p class="mobile-menu-label">Download</p>
-            <a class="mobile-cv-link" href="/cv.pdf" download="Fabian-Rossmann-CV.pdf">
-              <Download size={17} aria-hidden="true" />
-              <span>Download CV as PDF</span>
+            <p class="mobile-menu-label">{messages.site.tools}</p>
+            <a href={pathFor(locale, "builder")}>
+              <span>{messages.site.cvBuilder}</span>
             </a>
+            <a class="mobile-cv-link" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
+              <Download size={17} aria-hidden="true" />
+              <span>{messages.site.downloadCvPdf}</span>
+            </a>
+            <LanguageSwitcher locale={locale} route={route} messages={messages} class="mobile-language-switcher" />
           </div>
         </div>
       </details>
@@ -91,7 +113,8 @@ const navigation = [
     const nextTheme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    themeToggle?.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+    const label = nextTheme === "dark" ? themeToggle?.dataset.labelDark : themeToggle?.dataset.labelLight;
+    if (label) themeToggle?.setAttribute("aria-label", label);
     if (themeToggle) themeToggle.dataset.theme = theme;
   }
 
@@ -140,9 +163,7 @@ const navigation = [
     if (mobileMenu?.open && !mobileMenu.contains(event.target as Node)) closeMobileMenu();
   });
 
-  const sectionLinks = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"),
-  );
+  const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
   const trackedSections = Array.from(
     new Set(sectionLinks.map((link) => link.dataset.sectionLink).filter(Boolean)),
   ).map((id) => document.getElementById(id!)).filter((section) => section !== null);

@@ -55,14 +55,15 @@ test("desktop header balances identity, navigation, and download utilities", asy
     "Contact",
   ]);
 
-  const cvLink = page.locator(".header-utility-link");
+  const cvLink = page.locator('.header-utility-link[href="/cv.pdf"]');
   await expect(cvLink).toBeVisible();
   await expect(cvLink).toHaveText(/Download CV/);
-  await expect(cvLink).toHaveAttribute("href", "/cv.pdf");
   await expect(cvLink).toHaveAttribute("download", cvDownloadName);
   await expect(cvLink).not.toHaveClass(/button/);
-  await expect(page.locator("#contact .cv-browser-link")).toHaveAttribute("href", "/cv/");
-  await expect(page.locator("#contact .cv-browser-link")).toHaveClass(/text-link/);
+  await expect(page.locator('.header-builder-link')).toHaveAttribute("href", "/cv-builder/");
+  const browserCvLink = page.locator('#contact .cv-browser-link[href="/cv/"]');
+  await expect(browserCvLink).toHaveClass(/text-link/);
+  await expect(page.locator('#contact .cv-browser-link[href="/cv-builder/"]')).toHaveText("Build your own CV");
 
   const zones = await page.locator(".header-inner").evaluate((header) => {
     const headerBox = header.getBoundingClientRect();
@@ -141,7 +142,8 @@ test("mobile navigation groups destinations and utilities, closes, and supports 
   const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(navigation).toBeVisible();
   await expect(navigation.getByRole("link")).toHaveCount(4);
-  await expect(page.getByText("Download", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tools", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "CV Builder", exact: true })).toBeVisible();
   await expect(page.locator(".mobile-cv-link")).toBeVisible();
   await expect(page.locator(".mobile-cv-link")).toHaveAttribute("href", "/cv.pdf");
   await expect(page.locator(".mobile-cv-link")).toHaveAttribute("download", cvDownloadName);

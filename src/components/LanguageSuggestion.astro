@@ -1,0 +1,45 @@
+---
+import { pathFor, type Locale, type LocalizedRoute } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  locale: Locale;
+  route: LocalizedRoute;
+  messages: Messages;
+}
+
+const { locale, route, messages } = Astro.props;
+---
+{locale === "en" && (
+  <aside class="language-suggestion" hidden data-language-suggestion aria-label={messages.site.languageNavigation}>
+    <p>{messages.languageSuggestion.text}</p>
+    <a href={pathFor("de", route)} hreflang="de-AT" lang="de" data-language-choice="de">
+      {messages.languageSuggestion.action}
+    </a>
+    <button type="button" data-language-dismiss>{messages.languageSuggestion.dismiss}</button>
+  </aside>
+)}
+
+<script>
+  const suggestion = document.querySelector<HTMLElement>("[data-language-suggestion]");
+  if (suggestion) {
+    let shouldSuggest = false;
+    try {
+      const explicitlyChosen = window.localStorage.getItem("preferred-locale");
+      const dismissed = window.localStorage.getItem("language-suggestion-dismissed") === "true";
+      const speaksGerman = navigator.languages.some((language) => language.toLowerCase().startsWith("de"));
+      shouldSuggest = !explicitlyChosen && !dismissed && speaksGerman;
+    } catch {
+      shouldSuggest = navigator.language.toLowerCase().startsWith("de");
+    }
+    suggestion.hidden = !shouldSuggest;
+    suggestion.querySelector<HTMLButtonElement>("[data-language-dismiss]")?.addEventListener("click", () => {
+      suggestion.hidden = true;
+      try {
+        window.localStorage.setItem("language-suggestion-dismissed", "true");
+      } catch {
+        // Dismissal remains effective for this page when storage is blocked.
+      }
+    });
+  }
+</script>

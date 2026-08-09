@@ -1,41 +1,34 @@
 ---
 import ExternalTextLink from "@/components/ExternalTextLink.astro";
-import { websitePortfolio as data } from "@/data/portfolio";
+import type { WebsitePortfolio } from "@/data/portfolio";
+import type { Messages } from "@/i18n/messages";
 
+interface Props {
+  data: WebsitePortfolio;
+  messages: Messages;
+}
+
+const { data, messages } = Astro.props;
 const projects = [...data.projects].sort((a, b) => a.order - b.order);
 ---
 <section id="projects" class="section-shell content-section wide-section" aria-labelledby="projects-title">
-  <div class="section-heading">
-    <h2 id="projects-title">Selected Work</h2>
-  </div>
+  <div class="section-heading"><h2 id="projects-title">{messages.projects.title}</h2></div>
   <div class="project-grid">
     {projects.map((project) => (
       <article class="project-card">
         <div class="project-card-content">
           <h3>{project.title}</h3>
           <dl class="project-evidence">
+            <div><dt>{messages.projects.context}</dt><dd>{project.context}</dd></div>
+            {project.relationship && <div><dt>{messages.projects.involvement}</dt><dd>{project.relationship}</dd></div>}
             <div>
-              <dt>Context</dt>
-              <dd>{project.context}</dd>
-            </div>
-            {project.relationship && (
-              <div>
-                <dt>Involvement</dt>
-                <dd>{project.relationship}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Highlights</dt>
-              <dd>
-                <ul class="project-highlights">
-                  {project.highlights.map((highlight) => <li>{highlight}</li>)}
-                </ul>
-              </dd>
+              <dt>{messages.projects.highlights}</dt>
+              <dd><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></dd>
             </div>
           </dl>
-          <ul class="project-links" aria-label={`${project.title} links`}>
+          <ul class="project-links" aria-label={`${project.title} ${messages.projects.linksSuffix}`}>
             {project.links.map((link) => (
-              <li><ExternalTextLink href={link.url}>{link.label}</ExternalTextLink></li>
+              <li><ExternalTextLink href={link.url} newTabLabel={messages.site.opensNewTab}>{link.label}</ExternalTextLink></li>
             ))}
           </ul>
         </div>

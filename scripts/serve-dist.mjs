@@ -59,11 +59,14 @@ const server = createServer(async (request, response) => {
     }
 
     const body = await readFile(filePath);
-    response.writeHead(200, {
+    const extension = extname(filePath).toLowerCase();
+    const headers = {
       "cache-control": "no-store",
       "content-length": body.length,
-      "content-type": contentTypes[extname(filePath).toLowerCase()] ?? "application/octet-stream",
-    });
+      "content-type": contentTypes[extension] ?? "application/octet-stream",
+    };
+    if (extension === ".pdf") headers["x-robots-tag"] = "noindex, nofollow";
+    response.writeHead(200, headers);
     response.end(body);
   } catch (error) {
     response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });

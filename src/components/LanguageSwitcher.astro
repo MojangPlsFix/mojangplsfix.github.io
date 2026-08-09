@@ -1,0 +1,51 @@
+---
+import { pathFor, type Locale, type LocalizedRoute } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  locale: Locale;
+  route: LocalizedRoute;
+  messages: Messages;
+  class?: string;
+}
+
+const { locale, route, messages, class: className } = Astro.props;
+---
+<nav class:list={["language-switcher", className]} aria-label={messages.site.languageNavigation}>
+  <a
+    href={pathFor("en", route)}
+    hreflang="en"
+    lang="en"
+    aria-current={locale === "en" ? "page" : undefined}
+    aria-label={locale === "en" ? `${messages.site.english}, ${messages.site.currentLanguage}` : messages.site.english}
+    data-language-choice="en"
+  >{messages.site.english}</a>
+  <span aria-hidden="true">/</span>
+  <a
+    href={pathFor("de", route)}
+    hreflang="de-AT"
+    lang="de"
+    aria-current={locale === "de" ? "page" : undefined}
+    aria-label={locale === "de" ? `${messages.site.german}, ${messages.site.currentLanguage}` : messages.site.german}
+    data-language-choice="de"
+  >{messages.site.german}</a>
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-language-choice]").forEach((link) => {
+    if (link.dataset.languageReady === "true") return;
+    link.dataset.languageReady = "true";
+    link.addEventListener("click", (event) => {
+      try {
+        window.localStorage.setItem("preferred-locale", link.dataset.languageChoice ?? "en");
+      } catch {
+        // Navigation still works when storage is blocked.
+      }
+      if (!window.location.hash) return;
+      event.preventDefault();
+      const destination = new URL(link.href);
+      destination.hash = window.location.hash;
+      window.location.assign(destination);
+    });
+  });
+</script>

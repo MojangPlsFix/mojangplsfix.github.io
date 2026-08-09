@@ -1,19 +1,6 @@
-const PARTIAL_DATE_PATTERN = /^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+import { localeInfo, type Locale } from "@/i18n/config";
 
-const MONTH_NAMES = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+const PARTIAL_DATE_PATTERN = /^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
 
 export function isSupportedDate(dateIso: string): boolean {
   if (!PARTIAL_DATE_PATTERN.test(dateIso)) return false;
@@ -38,32 +25,42 @@ export function parseToFullDate(dateIso: string): string {
   return `${year}-${month}-${day}`;
 }
 
-export function formatPartialDate(dateIso: string): string {
-  const [year, month] = parseToFullDate(dateIso).split("-");
-  if (dateIso.length === 4) return year;
-  return `${MONTH_NAMES[Number(month) - 1]} ${year}`;
+function toUtcDate(dateIso: string): Date {
+  return new Date(`${parseToFullDate(dateIso)}T00:00:00Z`);
 }
 
-export function formatLongDate(dateIso: string): string {
-  const fullDate = parseToFullDate(dateIso);
-  return new Intl.DateTimeFormat("en-GB", {
+export function formatPartialDate(dateIso: string, locale: Locale = "en"): string {
+  if (dateIso.length === 4) return dateIso;
+  return new Intl.DateTimeFormat(localeInfo[locale].intlLocale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(toUtcDate(dateIso));
+}
+
+export function formatLongDate(dateIso: string, locale: Locale = "en"): string {
+  return new Intl.DateTimeFormat(localeInfo[locale].intlLocale, {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${fullDate}T00:00:00Z`));
+  }).format(toUtcDate(dateIso));
 }
 
-export function formatDateRange(startIso: string, endIso?: string): string {
-  const startLabel = formatPartialDate(startIso);
-  if (!endIso) return `${startLabel} – Present`;
+export function formatDateRange(
+  startIso: string,
+  endIso?: string,
+  locale: Locale = "en",
+): string {
+  const startLabel = formatPartialDate(startIso, locale);
+  if (!endIso) return `${startLabel} – ${locale === "de" ? "Heute" : "Present"}`;
 
-  const endLabel = formatPartialDate(endIso);
+  const endLabel = formatPartialDate(endIso, locale);
   return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
 }
 
 export function yearsSince(dateIso: string, asOf: Date = new Date()): number {
-  const startDate = new Date(`${parseToFullDate(dateIso)}T00:00:00Z`);
+  const startDate = toUtcDate(dateIso);
   let years = asOf.getUTCFullYear() - startDate.getUTCFullYear();
   const hasNotReachedAnniversary =
     asOf.getUTCMonth() < startDate.getUTCMonth() ||

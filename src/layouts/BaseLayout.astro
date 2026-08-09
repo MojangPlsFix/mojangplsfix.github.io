@@ -1,92 +1,126 @@
 ---
 import "../styles/global.css";
 import portraitImage from "@/assets/me.jpg";
+import LanguageSuggestion from "@/components/LanguageSuggestion.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import { websitePortfolio as data } from "@/data/portfolio";
+import type { WebsitePortfolio } from "@/data/portfolio";
+import { localeInfo, pathFor, type Locale, type LocalizedRoute } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 
 interface Props {
+  locale: Locale;
+  route: LocalizedRoute;
+  data: WebsitePortfolio;
+  messages: Messages;
   title?: string;
   description?: string;
   noindex?: boolean;
+  mainClass?: string;
 }
 
 const {
-  title = `${data.identity.name} | ${data.identity.role}`,
-  description = "Fabian Roßmann is an Austria-based software engineer building enterprise applications, CI/CD systems, and extensions for the Pi coding-agent harness.",
+  locale,
+  route,
+  data,
+  messages,
+  title = route === "builder" ? messages.seo.builderTitle : messages.seo.portfolioTitle,
+  description = route === "builder" ? messages.seo.builderDescription : messages.seo.portfolioDescription,
   noindex = false,
+  mainClass,
 } = Astro.props;
 
 const site = Astro.site ?? new URL(data.links.website);
-const canonicalUrl = new URL(Astro.url.pathname, site).toString();
+const canonicalUrl = new URL(pathFor(locale, route), site).toString();
+const englishUrl = new URL(pathFor("en", route), site).toString();
+const germanUrl = new URL(pathFor("de", route), site).toString();
 const portraitUrl = new URL(portraitImage.src, site).toString();
 const [firstName, ...lastNameParts] = data.identity.name.split(" ");
 const lastName = lastNameParts.join(" ");
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${data.links.website}/#person`,
-      name: data.identity.name,
-      url: data.links.website,
-      image: portraitUrl,
-      jobTitle: data.identity.role,
-      email: `mailto:${data.identity.email}`,
-      address: {
-        "@type": "PostalAddress",
-        addressCountry: data.identity.location,
-      },
-      sameAs: [data.links.github, data.links.linkedin],
-      knowsAbout: [
-        "Software engineering",
-        "Angular",
-        "C#/.NET",
-        "Java",
-        "Continuous integration and continuous delivery",
-        "Agentic development",
-        "Coding-agent harness engineering",
-        "Pi coding-agent extensions",
-        "Kubernetes",
-        ...data.skills.map((skill) => skill.name),
-      ],
-    },
-    {
-      "@type": "ProfilePage",
-      "@id": `${data.links.website}/#portfolio`,
-      url: data.links.website,
-      name: title,
-      description,
-      mainEntity: { "@id": `${data.links.website}/#person` },
-    },
+const person = {
+  "@type": "Person",
+  "@id": `${data.links.website}/#person`,
+  name: data.identity.name,
+  url: data.links.website,
+  image: portraitUrl,
+  jobTitle: data.identity.role,
+  email: `mailto:${data.identity.email}`,
+  address: { "@type": "PostalAddress", addressCountry: "AT" },
+  sameAs: [data.links.github, data.links.linkedin],
+  knowsAbout: [
+    locale === "de" ? "Softwareentwicklung" : "Software engineering",
+    "Angular",
+    "C#/.NET",
+    "Java",
+    locale === "de" ? "Kontinuierliche Integration und Bereitstellung" : "Continuous integration and continuous delivery",
+    locale === "de" ? "Agentische Entwicklung" : "Agentic development",
+    "Coding-agent harness engineering",
+    "Pi coding-agent extensions",
+    "Kubernetes",
+    ...data.skills.map((skill) => skill.name),
   ],
 };
+const pageEntity = route === "builder"
+  ? {
+      "@type": "WebApplication",
+      "@id": `${canonicalUrl}#builder`,
+      name: title,
+      description,
+      url: canonicalUrl,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript and browser print support",
+      isAccessibleForFree: true,
+      inLanguage: localeInfo[locale].htmlLang,
+      author: { "@id": `${data.links.website}/#person` },
+    }
+  : {
+      "@type": "ProfilePage",
+      "@id": `${canonicalUrl}#portfolio`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      inLanguage: localeInfo[locale].htmlLang,
+      mainEntity: { "@id": `${data.links.website}/#person` },
+    };
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [person, pageEntity],
+};
+const directionContract = route === "builder"
+  ? `<!-- CV_BUILDER_DIRECTION\nTHESIS: A private drafting desk pairs a structured editor with an honest A4 proof; it refuses template galleries and decorative dashboards.\nOWN-WORLD: Parchment workspace, clay hairlines, restrained terracotta controls, fixed warm-white paper, and Geist throughout.\nSTORY: Enter verified facts, see the exact ATS reading order, resolve fit, then print one clean page without uploading data.\nFIRST VIEWPORT: A compact command bar leads into editor left and sticky A4 preview right; mobile uses Edit and Preview tabs.\nFORM: Operate-mode split workspace, chosen directly from the approved plan; seed key plan-cv-builder.\nFINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md\n-->`
+  : "";
 ---
 <!doctype html>
-<html lang="en">
+<html lang={localeInfo[locale].htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="QPDbfYNerfpvG95j-CXuzXi5bQdlP_fkv84RBPSCYqg" />
     <meta name="author" content={data.identity.name} />
     <meta name="description" content={description} />
-    <meta name="keywords" content="software engineer, Angular, C#/.NET, Java, TypeScript, CI/CD, Kubernetes, coding-agent harness engineering, Pi Extensions" />
+    <meta name="keywords" content={messages.seo.keywords} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1b18" media="(prefers-color-scheme: dark)" />
 
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={englishUrl} />
+    <link rel="alternate" hreflang="de-AT" href={germanUrl} />
+    <link rel="alternate" hreflang="x-default" href={englishUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
 
-    <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content={`${data.identity.name} Portfolio`} />
+    <meta property="og:type" content={route === "builder" ? "website" : "profile"} />
+    <meta property="og:site_name" content={messages.seo.siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={localeInfo[locale].ogLocale} />
+    <meta property="og:locale:alternate" content={localeInfo[locale === "en" ? "de" : "en"].ogLocale} />
     <meta property="og:image" content={portraitUrl} />
     <meta property="og:image:alt" content={data.identity.portrait.alt} />
-    <meta property="profile:first_name" content={firstName} />
-    <meta property="profile:last_name" content={lastName} />
+    {route === "portfolio" && <meta property="profile:first_name" content={firstName} />}
+    {route === "portfolio" && <meta property="profile:last_name" content={lastName} />}
 
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
@@ -115,16 +149,18 @@ const structuredData = {
       set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
     ></script>
   </head>
-  <body id="top">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <SiteHeader />
-    <main id="main-content">
+  <body id="top" data-page-route={route}>
+    <Fragment set:html={directionContract} />
+    <a class="skip-link" href="#main-content">{messages.site.skipToContent}</a>
+    <SiteHeader locale={locale} route={route} data={data} messages={messages} />
+    <LanguageSuggestion locale={locale} route={route} messages={messages} />
+    <main id="main-content" class={mainClass}>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="section-shell footer-inner">
         <p>© {new Date().getFullYear()} {data.identity.name}</p>
-        <a href="#top">Back to top</a>
+        <a href="#top">{messages.site.backToTop}</a>
       </div>
     </footer>
     <script>
@@ -133,13 +169,8 @@ const structuredData = {
 
       skipLink?.addEventListener("click", () => {
         if (!mainContent) return;
-
         mainContent.tabIndex = -1;
-        mainContent.addEventListener(
-          "blur",
-          () => mainContent.removeAttribute("tabindex"),
-          { once: true },
-        );
+        mainContent.addEventListener("blur", () => mainContent.removeAttribute("tabindex"), { once: true });
         mainContent.focus();
       });
     </script>
