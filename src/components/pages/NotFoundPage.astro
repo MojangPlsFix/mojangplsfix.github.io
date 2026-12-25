@@ -1,0 +1,32 @@
+---
+import { getWebsitePortfolio } from "@/data/portfolio";
+import { pathFor, type Locale } from "@/i18n/config";
+import { messages as dictionaries } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = dictionaries[locale];
+---
+<BaseLayout
+  locale={locale}
+  route="portfolio"
+  data={getWebsitePortfolio(locale)}
+  messages={messages}
+  title={`${messages.notFound.title} | Fabian Roßmann`}
+  description={messages.notFound.text}
+  notFound
+>
+  <section class="not-found band" aria-labelledby="not-found-title">
+    <div class="section-shell">
+      <p class="not-found-code" aria-hidden="true">404</p>
+      <h1 id="not-found-title">{messages.notFound.title}</h1>
+      <p>{messages.notFound.text}</p>
+      <div class="hero-actions">
+        <a class="button" href={pathFor(locale, "portfolio")}>{messages.notFound.home}</a>
+        <a class="text-link" href={pathFor(locale, "cv")}>{messages.notFound.cv}</a>
+        <a class="text-link" href={pathFor(locale, "builder")}>{messages.site.cvBuilder}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -31,8 +31,6 @@ export type PrimaryTechnologyId =
   | "teamcity"
   | "podman";
 
-export type TechnologyIconId = PrimaryTechnologyId | "kubernetes" | "openai";
-
 export interface TimelineItem {
   readonly id: string;
   readonly organization: string;
@@ -64,7 +62,6 @@ export interface Skill {
   readonly name: string;
   readonly groupId: SkillGroupId;
   readonly group: string;
-  readonly icon?: TechnologyIconId;
 }
 
 export interface Qualification {
@@ -145,7 +142,7 @@ export const portfolioFacts = {
   },
   links: {
     website: "https://mojangplsfix.github.io",
-    github: "https://github.com/fabrossmann",
+    github: "https://github.com/MojangPlsFix",
     linkedin: "https://www.linkedin.com/in/fabrossmann/",
   },
   codingSince: "2011" as SupportedDate,
@@ -178,19 +175,19 @@ export const portfolioFacts = {
     { id: "meduni-app", order: 4, links: ["https://www.medunigraz.at/", "https://github.com/medunigraz/AppleIndoorApp"] },
   ] as const,
   skills: [
-    { id: "angular", groupId: "application-development", icon: "angular" },
-    { id: "typescript", groupId: "application-development", icon: "typescript" },
-    { id: "dotnet", groupId: "application-development", icon: "dotnet" },
-    { id: "java", groupId: "application-development", icon: "java" },
+    { id: "angular", groupId: "application-development" },
+    { id: "typescript", groupId: "application-development" },
+    { id: "dotnet", groupId: "application-development" },
+    { id: "java", groupId: "application-development" },
     { id: "xamarin", groupId: "application-development" },
     { id: "wpf", groupId: "application-development" },
-    { id: "llm-assisted-development", groupId: "agentic-development", icon: "openai" },
+    { id: "llm-assisted-development", groupId: "agentic-development" },
     { id: "coding-agent-harness-engineering", groupId: "agentic-development" },
-    { id: "oracle", groupId: "data-and-delivery", icon: "oracle" },
-    { id: "teamcity", groupId: "data-and-delivery", icon: "teamcity" },
-    { id: "podman", groupId: "data-and-delivery", icon: "podman" },
-    { id: "kubernetes", groupId: "data-and-delivery", icon: "kubernetes" },
-    { id: "figma", groupId: "additional-experience", icon: "figma" },
+    { id: "oracle", groupId: "data-and-delivery" },
+    { id: "teamcity", groupId: "data-and-delivery" },
+    { id: "podman", groupId: "data-and-delivery" },
+    { id: "kubernetes", groupId: "data-and-delivery" },
+    { id: "figma", groupId: "additional-experience" },
     { id: "swift", groupId: "additional-experience" },
     { id: "cpp", groupId: "additional-experience" },
     { id: "sap", groupId: "additional-experience" },
@@ -215,9 +212,9 @@ export const portfolioCopy: Record<Locale, PortfolioCopy> = {
       portraitAlt: "Portrait of Fabian Roßmann",
     },
     biography: [
-      "I work at KNAPP, where I build Angular front ends and Java and C#/.NET applications.",
-      "I also maintain CI/CD tooling, teach agentic AI development, conduct technical interviews, and develop MyFTB.",
-      "I maintain Pi Extensions, a TypeScript suite for coding-agent harness engineering and safer agent workflows.",
+      "Software engineer at KNAPP, building Angular front ends and applications in Java and C#/.NET.",
+      "The job also covers CI/CD tooling, lectures on agentic AI development, and technical interviews.",
+      "Projects include Pi Extensions, a TypeScript suite for coding-agent harness engineering, and the Minecraft network MyFTB.",
     ],
     skillGroups: {
       "application-development": "Application development",
@@ -297,9 +294,9 @@ export const portfolioCopy: Record<Locale, PortfolioCopy> = {
       portraitAlt: "Porträt von Fabian Roßmann",
     },
     biography: [
-      "Bei KNAPP entwickle ich Angular-Frontends sowie Anwendungen mit Java und C#/.NET.",
-      "Außerdem betreue ich CI/CD-Werkzeuge, halte Vorträge zu agentischer KI, führe technische Interviews und entwickle MyFTB.",
-      "Ich betreue Pi Extensions, eine TypeScript-Suite für Coding-Agent-Harness-Engineering und sichere Agenten-Workflows.",
+      "Softwareentwickler bei KNAPP für Angular-Frontends und Anwendungen in Java und C#/.NET.",
+      "Dazu kommen CI/CD-Werkzeuge, Vorträge zu agentischer KI und technische Interviews.",
+      "Projekte: Pi Extensions, eine TypeScript-Suite für Coding-Agent-Harness-Engineering, und das Minecraft-Netzwerk MyFTB.",
     ],
     skillGroups: {
       "application-development": "Anwendungsentwicklung",

@@ -70,12 +70,8 @@ describe("portfolio data", () => {
     const currentRoleSkills = portfolio.primaryTechnologyIds.map((id) =>
       portfolio.skills.find((skill) => skill.id === id),
     );
-    expect(currentRoleSkills.every((skill) => skill !== undefined && skill.icon === skill.id)).toBe(true);
-    expect(portfolio.skills.filter((skill) => skill.icon).map((skill) => skill.icon).sort()).toEqual(
-      [...portfolio.primaryTechnologyIds, "kubernetes", "openai"].sort(),
-    );
+    expect(currentRoleSkills.every((skill) => skill !== undefined)).toBe(true);
     expect(portfolio.primaryTechnologyIds).not.toContain("kubernetes");
-    expect(portfolio.primaryTechnologyIds).not.toContain("openai");
   });
 
   it("stores only the corrected education entries", () => {
@@ -114,9 +110,9 @@ describe("portfolio data", () => {
 
   it("stores the approved biography, earlier-role details, qualification, and interests", () => {
     expect(portfolio.biography).toEqual([
-      "I work at KNAPP, where I build Angular front ends and Java and C#/.NET applications.",
-      "I also maintain CI/CD tooling, teach agentic AI development, conduct technical interviews, and develop MyFTB.",
-      "I maintain Pi Extensions, a TypeScript suite for coding-agent harness engineering and safer agent workflows.",
+      "Software engineer at KNAPP, building Angular front ends and applications in Java and C#/.NET.",
+      "The job also covers CI/CD tooling, lectures on agentic AI development, and technical interviews.",
+      "Projects include Pi Extensions, a TypeScript suite for coding-agent harness engineering, and the Minecraft network MyFTB.",
     ]);
     expect(portfolio.experience.find((item) => item.id === "knapp-summer-worker-2019")?.details).toEqual([
       "Reworked the TeamCity build infrastructure.",
@@ -225,13 +221,10 @@ describe("portfolio data", () => {
     expect(portfolio.skills.map((skill) => skill.name)).not.toEqual(
       expect.arrayContaining(["Git", "SQL"]),
     );
-    expect(portfolio.skills.find((skill) => skill.id === "wpf")?.icon).toBeUndefined();
-    expect(portfolio.skills.find((skill) => skill.id === "coding-agent-harness-engineering")?.icon).toBeUndefined();
-    expect(portfolio.skills.find((skill) => skill.id === "kubernetes")?.icon).toBe("kubernetes");
-    expect(portfolio.skills.find((skill) => skill.id === "llm-assisted-development")?.icon).toBe("openai");
     for (const skill of portfolio.skills) {
       expect(skill).not.toHaveProperty("value");
       expect(skill).not.toHaveProperty("rating");
+      expect(skill).not.toHaveProperty("icon");
     }
   });
 
@@ -283,12 +276,9 @@ describe("restrained icon implementation", () => {
 
   it("imports Simple Icons by individual named exports", () => {
     const sources = [
-      readSource("../components/icons/TechnologyLabel.astro"),
       readSource("../components/Contact.astro"),
       readSource("../components/pages/CvPage.astro"),
     ];
-    expect(sources[0]).toContain("siKubernetes");
-    expect(sources[0]).toContain("siOpenai");
     for (const source of sources) {
       expect(source).toContain('from "simple-icons"');
       expect(source).not.toMatch(/import\s+\*\s+as\s+\w+\s+from\s+["']simple-icons["']/);

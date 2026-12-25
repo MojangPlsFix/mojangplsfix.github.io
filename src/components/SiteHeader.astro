@@ -169,17 +169,25 @@ const navigation = [
   ).map((id) => document.getElementById(id!)).filter((section) => section !== null);
   const header = document.querySelector<HTMLElement>(".site-header");
   let activeFrame = 0;
+  // A chosen section stays selected until the visitor scrolls, even if the page is too short to bring it to the top.
+  let pinnedSection = window.location.hash.slice(1);
 
   function updateActiveSection() {
     activeFrame = 0;
     const offset = (header?.offsetHeight ?? 0) + 24;
-    const reachedPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const activeSection = reachedPageEnd
-      ? trackedSections[trackedSections.length - 1]
-      : trackedSections.find((section) => {
-          const bounds = section.getBoundingClientRect();
-          return bounds.top <= offset && bounds.bottom > offset;
-        });
+    const viewport = window.innerHeight;
+    // The last sections are too short to reach the top of the window. Over the final
+    // screen of scrolling, the reading line moves down to the bottom so each one is passed.
+    const remaining = Math.max(0, document.documentElement.scrollHeight - viewport - window.scrollY);
+    const progress = Math.max(0, 1 - remaining / viewport);
+    const line = offset + progress * (viewport - offset);
+    const activeSection = trackedSections.find((section) => section.id === pinnedSection)
+      ?? (remaining <= 2
+        ? trackedSections[trackedSections.length - 1]
+        : trackedSections.find((section) => {
+            const bounds = section.getBoundingClientRect();
+            return bounds.top <= line && bounds.bottom > line;
+          }));
 
     sectionLinks.forEach((link) => {
       if (activeSection && link.dataset.sectionLink === activeSection.id) {
@@ -197,6 +205,16 @@ const navigation = [
 
   window.addEventListener("scroll", scheduleActiveSectionUpdate, { passive: true });
   window.addEventListener("resize", scheduleActiveSectionUpdate);
-  window.addEventListener("hashchange", scheduleActiveSectionUpdate);
+  window.addEventListener("hashchange", () => {
+    pinnedSection = window.location.hash.slice(1);
+    scheduleActiveSectionUpdate();
+  });
+  for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) {
+    window.addEventListener(type, () => { pinnedSection = ""; }, { passive: true });
+  }
+  sectionLinks.forEach((link) => link.addEventListener("click", () => {
+    pinnedSection = link.dataset.sectionLink ?? "";
+    scheduleActiveSectionUpdate();
+  }));
   scheduleActiveSectionUpdate();
 </script>

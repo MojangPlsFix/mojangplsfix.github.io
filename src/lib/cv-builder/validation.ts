@@ -2,7 +2,7 @@ import type { Messages } from "@/i18n/messages";
 import type { AccentId, CvDraftV1 } from "./schema";
 
 export const accentPresets: Readonly<Record<AccentId, { readonly value: string }>> = {
-  terracotta: { value: "#8d3525" },
+  terracotta: { value: "#a3422f" },
   navy: { value: "#243f66" },
   forest: { value: "#28513d" },
   plum: { value: "#60364f" },
@@ -84,5 +84,5 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 export function accentMeetsPrintContrast(accent: AccentId): boolean {
-  return contrastRatio(accentPresets[accent].value, "#fffdf9") >= 4.5;
+  return contrastRatio(accentPresets[accent].value, "#ffffff") >= 4.5;
 }

@@ -67,7 +67,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !/^\/(?:de\/)?cv\/$/.test(new URL(page).pathname),
+      filter: (page) => !/^\/(?:de\/)?(?:cv|404)\/?$/.test(new URL(page).pathname),
     }),
   ],
   vite: {

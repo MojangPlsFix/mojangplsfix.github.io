@@ -60,6 +60,14 @@ function joinedTitle(primary: string, secondary: string): string {
   return [primary.trim(), secondary.trim()].filter(Boolean).join(" · ");
 }
 
+export function isDraftEmpty(draft: CvDraftV1): boolean {
+  const { name, headline, email, phone, location, photo, links } = draft.identity;
+  return ![name, headline, email, phone, location, draft.profile].some(nonEmpty)
+    && !photo
+    && [links, draft.experience, draft.education, draft.skillGroups, draft.languages, draft.qualifications, draft.interests]
+      .every((entries) => entries.length === 0);
+}
+
 export function renderCvPreview(
   draft: CvDraftV1,
   root: HTMLElement,
@@ -72,11 +80,7 @@ export function renderCvPreview(
   root.style.setProperty("--cvb-accent", accentPresets[draft.accent].value);
   root.lang = localeInfo[draft.documentLanguage].htmlLang;
 
-  const hasAnyContent = [draft.identity.name, draft.identity.headline, draft.identity.email, draft.identity.phone, draft.identity.location, draft.profile]
-    .some(nonEmpty)
-    || draft.experience.length > 0
-    || draft.education.length > 0;
-  if (!hasAnyContent) {
+  if (isDraftEmpty(draft)) {
     const empty = element("p", "cvb-empty-preview", emptyStatus);
     empty.dataset.placeholder = "true";
     root.append(empty);
@@ -119,7 +123,7 @@ export function renderCvPreview(
     }
     identity.append(list);
   }
-  header.append(identity);
+  if (identity.childElementCount > 0) header.append(identity);
   if (header.childElementCount > 0) root.append(header);
 
   if (nonEmpty(draft.profile)) {

@@ -23,7 +23,7 @@ The interface language does not control the CV builder document language. The do
 | Location | Austria | Raaba-Grambach, Austria |
 | Email | `fabrossmann@gmail.com` | `fabrossmann@gmail.com` |
 | Website | `https://mojangplsfix.github.io` | `https://mojangplsfix.github.io` |
-| GitHub | `https://github.com/fabrossmann` | `https://github.com/fabrossmann` |
+| GitHub | `https://github.com/MojangPlsFix` | `https://github.com/MojangPlsFix` |
 | LinkedIn | `https://www.linkedin.com/in/fabrossmann/` | `https://www.linkedin.com/in/fabrossmann/` |
 | Portrait | Optimized from `src/assets/me.jpg` | Optimized from `src/assets/me.jpg` |
 | Birth date | Not included | 15 January 2000 |
@@ -118,7 +118,7 @@ The website and CV share this four-group order from `skillGroupOrder` in `src/da
 - C/C++
 - SAP ERP
 
-The website shows brand icons for Angular, TypeScript, .NET, OpenJDK, Oracle, Figma, TeamCity, Podman, Kubernetes, and OpenAI. WPF and coding-agent harness engineering remain text-only. Icon availability is separate from `primaryTechnologyIds`, so the current KNAPP role keeps its existing eight technology chips.
+Skills and current-role technologies are plain comma-separated text without icons. `primaryTechnologyIds` keeps the eight technologies of the current KNAPP role.
 
 Git and SQL are not included. The skills have no percentages or ratings.
 
@@ -156,11 +156,11 @@ The shared data does not contain these obsolete items:
 
 ## Icon rules
 
-The site uses `simple-icons` and `@lucide/astro`. It imports Simple Icons by individual named exports.
+The site uses `simple-icons` and `@lucide/astro`. It imports Simple Icons by individual named exports. The LinkedIn mark is a local file because `simple-icons` no longer includes it.
 
 Interactive controls show no more than one icon at a time. Controls keep visible text except the 44px sun/moon button, whose dynamic accessible label names the next theme action. Decorative SVGs use `aria-hidden="true"`.
 
-The website uses icons in the header, project links, contact actions, and selected technology labels. Section headings and timeline content remain text-only.
+The website uses icons in the header, project links, and contact actions. Section headings and timeline content remain text-only.
 
 The CV uses six icons in the contact row. No CV section uses an icon.
 

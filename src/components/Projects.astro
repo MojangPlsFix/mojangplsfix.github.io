@@ -11,28 +11,23 @@ interface Props {
 const { data, messages } = Astro.props;
 const projects = [...data.projects].sort((a, b) => a.order - b.order);
 ---
-<section id="projects" class="section-shell content-section wide-section" aria-labelledby="projects-title">
+<section id="projects" class="content-section projects-section" aria-labelledby="projects-title">
+  <div class="section-shell">
   <div class="section-heading"><h2 id="projects-title">{messages.projects.title}</h2></div>
-  <div class="project-grid">
+  <div class="section-body tile-grid">
     {projects.map((project) => (
-      <article class="project-card">
-        <div class="project-card-content">
+      <article class="tile project">
           <h3>{project.title}</h3>
-          <dl class="project-evidence">
-            <div><dt>{messages.projects.context}</dt><dd>{project.context}</dd></div>
-            {project.relationship && <div><dt>{messages.projects.involvement}</dt><dd>{project.relationship}</dd></div>}
-            <div>
-              <dt>{messages.projects.highlights}</dt>
-              <dd><ul class="project-highlights">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul></dd>
-            </div>
-          </dl>
+          <p class="project-context">{project.context}</p>
+          {project.relationship && <p class="project-relationship">{project.relationship}</p>}
+          <ul class="detail-list">{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
           <ul class="project-links" aria-label={`${project.title} ${messages.projects.linksSuffix}`}>
             {project.links.map((link) => (
               <li><ExternalTextLink href={link.url} newTabLabel={messages.site.opensNewTab}>{link.label}</ExternalTextLink></li>
             ))}
           </ul>
-        </div>
       </article>
     ))}
+  </div>
   </div>
 </section>
