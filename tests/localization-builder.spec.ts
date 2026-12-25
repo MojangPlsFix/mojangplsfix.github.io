@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
-const productionOrigin = "https://mojangplsfix.github.io";
+const productionOrigin = "https://fabianrossmann.com";
 const previewOrigin = "http://127.0.0.1:4322";
 
 function pdfPageCount(pdf: Buffer): number {
@@ -220,6 +220,36 @@ test("the example fills an empty builder and the whole page stays visible beside
     await page.locator("[data-zoom]").click();
     expect(await clipped()).toBe(true);
     await context.close();
+  }
+});
+
+test("zooming enlarges the preview in every desktop window size", async ({ page }) => {
+  await page.goto("/de/cv-builder/");
+  await page.locator("[data-example]").click();
+  const zoom = page.locator("[data-zoom]");
+  const paper = page.locator("[data-cv-preview]");
+  const width = () => paper.evaluate((element) => element.getBoundingClientRect().width);
+  for (const size of [{ width: 1100, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1200 }, { width: 2560, height: 1300 }]) {
+    await page.setViewportSize(size);
+    await page.reload();
+    await expect(zoom).toHaveText("Vergrößern");
+    await expect(paper).toContainText("Berufserfahrung");
+    await expect.poll(async () => (await width()) < 640).toBe(true);
+    const before = await width();
+    await zoom.click();
+    await expect(zoom).toHaveText("Ganze Seite zeigen");
+    expect(await width()).toBeGreaterThan(before * 1.2);
+    const leftEdgeReachable = await page.locator("[data-preview-viewport]").evaluate((element) => {
+      element.scrollLeft = 0;
+      return element.querySelector("[data-cv-preview]")!.getBoundingClientRect().left >= element.getBoundingClientRect().left;
+    });
+    expect(leftEdgeReachable).toBe(true);
+    if (size.width >= 1440) {
+      const scrollsSideways = await page.locator("[data-preview-viewport]").evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+      expect(scrollsSideways).toBe(false);
+    }
+    await zoom.click();
+    await expect.poll(width).toBeCloseTo(before, 0);
   }
 });
 

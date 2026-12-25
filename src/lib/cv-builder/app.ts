@@ -389,8 +389,10 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     const available = Math.max(1, previewViewport.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight));
     // The viewport has a height limit only beside the editor. On small screens the page fits the width.
     const maxHeight = Number.parseFloat(style.maxHeight) - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom) - 2;
-    const heightScale = wholePage && maxHeight > 0 ? maxHeight / naturalHeight : 1;
-    const scale = Math.min(1, available / naturalWidth, heightScale);
+    const besideEditor = maxHeight > 0;
+    const heightScale = besideEditor ? maxHeight / naturalHeight : 1;
+    // Zoomed in means real size. Fitting the width would change nothing in tall windows.
+    const scale = !wholePage && besideEditor ? 1 : Math.min(1, available / naturalWidth, heightScale);
     preview.style.setProperty("--preview-scale", String(scale));
     previewScaler.style.width = `${Math.ceil(naturalWidth * scale)}px`;
     previewScaler.style.height = `${Math.ceil(naturalHeight * scale)}px`;
@@ -789,6 +791,7 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
 
   zoomButton.addEventListener("click", () => {
     wholePage = !wholePage;
+    queryRequired<HTMLElement>(app, ".builder-workspace").toggleAttribute("data-zoomed", !wholePage);
     zoomButton.textContent = (wholePage ? zoomButton.dataset.labelWidth : zoomButton.dataset.labelPage) ?? "";
     scalePreview();
   });

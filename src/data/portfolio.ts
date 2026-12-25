@@ -141,7 +141,7 @@ export const portfolioFacts = {
     countryCode: "AT",
   },
   links: {
-    website: "https://mojangplsfix.github.io",
+    website: "https://fabianrossmann.com",
     github: "https://github.com/MojangPlsFix",
     linkedin: "https://www.linkedin.com/in/fabrossmann/",
   },

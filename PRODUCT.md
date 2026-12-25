@@ -38,7 +38,7 @@ The `/cv-builder/` and `/de/cv-builder/` routes provide the public CV builder. T
 
 The CV builder starts with an empty draft. It stores the draft and resized photo in IndexedDB on the current origin. If storage fails, it keeps the draft in memory for the current session.
 
-The site uses Astro and GitHub Pages at `https://mojangplsfix.github.io`. A GitHub Actions workflow validates and publishes the site and both generated CV files.
+The site uses Astro and GitHub Pages at `https://fabianrossmann.com`. A GitHub Actions workflow validates and publishes the site and both generated CV files.
 
 ## Capabilities and Constraints
 

@@ -56,7 +56,7 @@ function serveGeneratedCv() {
 }
 
 export default defineConfig({
-  site: "https://mojangplsfix.github.io",
+  site: "https://fabianrossmann.com",
   i18n: {
     defaultLocale: "en",
     locales: ["en", "de"],

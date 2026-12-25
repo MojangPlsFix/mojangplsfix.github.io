@@ -22,7 +22,7 @@ The interface language does not control the CV builder document language. The do
 | Role | Software Engineer | Software Engineer |
 | Location | Austria | Raaba-Grambach, Austria |
 | Email | `fabrossmann@gmail.com` | `fabrossmann@gmail.com` |
-| Website | `https://mojangplsfix.github.io` | `https://mojangplsfix.github.io` |
+| Website | `https://fabianrossmann.com` | `https://fabianrossmann.com` |
 | GitHub | `https://github.com/MojangPlsFix` | `https://github.com/MojangPlsFix` |
 | LinkedIn | `https://www.linkedin.com/in/fabrossmann/` | `https://www.linkedin.com/in/fabrossmann/` |
 | Portrait | Optimized from `src/assets/me.jpg` | Optimized from `src/assets/me.jpg` |
