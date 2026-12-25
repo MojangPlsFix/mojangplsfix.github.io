@@ -1,7 +1,8 @@
 ---
 import { Download, Mail } from "@lucide/astro";
-import { siGithub, siLinkedin } from "simple-icons";
+import { siGithub } from "simple-icons";
 import BrandIcon from "@/components/icons/BrandIcon.astro";
+import { siLinkedin } from "@/components/icons/linkedin";
 import type { WebsitePortfolio } from "@/data/portfolio";
 import { pathFor, pdfDownloadNameFor, pdfPathFor, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
@@ -14,8 +15,10 @@ interface Props {
 
 const { locale, data, messages } = Astro.props;
 ---
-<section id="contact" class="section-shell content-section contact-section" aria-labelledby="contact-title">
+<section id="contact" class="content-section contact-section band" aria-labelledby="contact-title">
+  <div class="section-shell">
   <div class="section-heading"><h2 id="contact-title">{messages.contact.title}</h2></div>
+  <div class="section-body">
   <address class="contact-links">
     <a href={`mailto:${data.identity.email}`}>
       <span class="contact-link-label"><Mail size={20} aria-hidden="true" /><span>{messages.contact.email}</span></span>
@@ -32,11 +35,13 @@ const { locale, data, messages } = Astro.props;
   </address>
   <div class="cv-actions">
     <p class="cv-download">
-      <a class="button button-secondary" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
+      <a class="button" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
         <Download size={19} aria-hidden="true" /><span>{messages.site.downloadCvPdf}</span>
       </a>
     </p>
     <a class="text-link cv-browser-link" href={pathFor(locale, "cv")}>{messages.contact.viewCv}</a>
     <a class="text-link cv-browser-link" href={pathFor(locale, "builder")}>{messages.contact.buildCv}</a>
+  </div>
+  </div>
   </div>
 </section>

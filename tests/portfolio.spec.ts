@@ -79,6 +79,13 @@ test("desktop header balances identity, navigation, and download utilities", asy
   expect(zones.overlaps).toBe(false);
 });
 
+test("the Perlis quote stays in English on the German page", async ({ page }) => {
+  await page.goto("/de/");
+  const quote = page.locator(".hero-quote p");
+  await expect(quote).toHaveText("“Simplicity does not precede complexity, but follows it.”");
+  await expect(quote).toHaveAttribute("lang", "en");
+});
+
 test("the first fold uses the Perlis quote without repeating header identity", async ({ page }) => {
   await page.goto("/");
 
@@ -99,6 +106,15 @@ test("the first fold uses the Perlis quote without repeating header identity", a
   await expect(hero.getByRole("link", { name: "View selected work" })).toHaveClass(/text-link/);
   await expect(hero.getByRole("link", { name: /CV/ })).toHaveCount(0);
   await expect(hero.locator(".profile-facts")).toHaveCount(0);
+});
+
+test("the name fits on one line at every width", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const fits = await page.locator("#hero-title").evaluate((title) => title.getBoundingClientRect().height < parseFloat(getComputedStyle(title).lineHeight) * 1.5);
+    expect(fits, `${width}px`).toBe(true);
+  }
 });
 
 test("the website uses the six-section recruiter-first order", async ({ page }) => {
@@ -242,6 +258,30 @@ test("active-section wayfinding selects Contact at the end of the page", async (
   await expect(page.locator("[aria-current='location']")).toHaveCount(2);
 });
 
+test("scrolling selects every menu section in order and a click selects its own section", async ({ page }) => {
+  for (const [path, height] of [["/", 700], ["/", 1000], ["/", 1300], ["/de/", 1000]] as const) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto(path);
+    const seen = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      const order: string[] = [];
+      for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight + 40; y += 40) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const id = document.querySelector<HTMLElement>(".desktop-nav [aria-current]")?.dataset.sectionLink;
+        if (id && order.at(-1) !== id) order.push(id);
+      }
+      return order;
+    });
+    expect(seen, `${path} at ${height}px`).toEqual(["experience", "projects", "background", "contact"]);
+
+    const background = page.locator(".desktop-nav [data-section-link='background']");
+    await background.click();
+    await page.waitForTimeout(200);
+    await expect(background).toHaveAttribute("aria-current", "location");
+  }
+});
+
 test("current experience leads and all four earlier roles remain visible", async ({ page }) => {
   await page.goto("/");
 
@@ -296,7 +336,7 @@ test("Background preserves education, qualifications, and interests", async ({ p
   expect(bodyText).not.toContain("Bucherlweg");
 });
 
-test("Selected Work leads with Pi Extensions in a balanced two-by-two grid", async ({ page }) => {
+test("Selected Work leads with Pi Extensions in a two-column grid", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   const projects = page.locator("#projects");
@@ -309,7 +349,7 @@ test("Selected Work leads with Pi Extensions in a balanced two-by-two grid", asy
     "Med Uni Graz iOS app",
   ]);
 
-  const cards = projects.locator(".project-card");
+  const cards = projects.locator(".project");
   await expect(cards).toHaveCount(4);
   await expect(cards.nth(0).getByText("Maintained TypeScript extension suite for the Pi coding-agent harness.", { exact: true })).toBeVisible();
   await expect(cards.nth(0).getByText("Maintainer and developer.", { exact: true })).toBeVisible();
@@ -324,7 +364,7 @@ test("Selected Work leads with Pi Extensions in a balanced two-by-two grid", asy
   await expect(cards.nth(1).getByText("Administrator and developer since December 2018.", { exact: true })).toBeVisible();
   await expect(cards.nth(2).getByText("Diploma thesis project for Caritas Steiermark.", { exact: true })).toBeVisible();
   await expect(cards.nth(3).getByText("iOS app for students, employees, and visitors.", { exact: true })).toBeVisible();
-  await expect(cards.nth(3).getByText("Involvement", { exact: true })).toHaveCount(0);
+  await expect(cards.nth(3).locator(".project-relationship")).toHaveCount(0);
 
   for (const label of [
     "Pi Extensions on GitHub",
@@ -348,8 +388,6 @@ test("Selected Work leads with Pi Extensions in a balanced two-by-two grid", asy
   );
   expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(2);
   expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(2);
-  expect(Math.abs(boxes[0]!.height - boxes[1]!.height)).toBeLessThanOrEqual(1);
-  expect(Math.abs(boxes[2]!.height - boxes[3]!.height)).toBeLessThanOrEqual(1);
   await expect(projects.locator("article img, dialog, [role='dialog']")).toHaveCount(0);
 });
 
@@ -370,7 +408,7 @@ test("external text links use one visible and announced new-tab pattern", async 
   }
 });
 
-test("skill icons are independent from the unchanged current-role technology set", async ({ page }) => {
+test("skills are plain text and the current-role technology set is unchanged", async ({ page }) => {
   await page.goto("/");
 
   const currentTechnologies = page.locator("#experience .current-technologies li");
@@ -385,7 +423,6 @@ test("skill icons are independent from the unchanged current-role technology set
     "TeamCity CI/CD",
     "Podman",
   ]);
-  await expect(currentTechnologies.locator("svg[aria-hidden='true']")).toHaveCount(8);
 
   const skills = page.locator("#skills");
   expect(await skills.locator(".skill-group h3").allTextContents()).toEqual([
@@ -394,13 +431,9 @@ test("skill icons are independent from the unchanged current-role technology set
     "Data and delivery",
     "Additional experience",
   ]);
-  await expect(skills.locator("li[data-has-icon='true'] svg")).toHaveCount(10);
-  for (const iconSkill of ["Kubernetes", "LLM-assisted development (GPT & Claude)"]) {
-    const tag = skills.locator("li").filter({ hasText: iconSkill });
-    await expect(tag).toBeVisible();
-    await expect(tag.locator("svg[aria-hidden='true']")).toHaveCount(1);
-  }
   for (const textOnlySkill of [
+    "Kubernetes",
+    "LLM-assisted development (GPT & Claude)",
     "Xamarin",
     "WPF",
     "Coding-agent harness engineering",
@@ -471,11 +504,11 @@ test("layouts do not overflow in both themes at supported widths", async ({ page
 
       const result = await page.evaluate(() => {
         const root = document.documentElement;
-        const icon = document.querySelector<SVGElement>("#skills svg");
+        const icon = document.querySelector<SVGElement>("#contact svg");
         return {
           overflow: root.scrollWidth > root.clientWidth + 1,
           iconColor: icon ? getComputedStyle(icon).color : "",
-          background: getComputedStyle(document.body).backgroundColor,
+          background: getComputedStyle(document.querySelector("#contact")!).backgroundColor,
         };
       });
       expect(result.overflow).toBe(false);
@@ -495,7 +528,7 @@ test("long text and 200 percent text scaling reflow without clipping or header o
     await page.goto("/");
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
-      const context = document.querySelector<HTMLElement>(".project-evidence dd");
+      const context = document.querySelector<HTMLElement>(".project-context");
       if (context) context.textContent += ` ${"LongUnbrokenEvidence".repeat(8)}`;
     });
     if (await page.locator(".mobile-menu summary").isVisible()) await openMobileMenu(page);
@@ -508,7 +541,7 @@ test("long text and 200 percent text scaling reflow without clipping or header o
       const navigation = navigationElement.getBoundingClientRect();
       const navigationVisible = getComputedStyle(navigationElement).display !== "none";
       const resilientElements = Array.from(document.querySelectorAll<HTMLElement>(
-        ".identity-link, .hero-copy, .timeline-card, .earlier-experience-entry, .project-card-content, .background-education-entry, .contact-links a, .mobile-menu-panel",
+        ".identity-link, .hero-copy, .current-experience, .earlier-experience-entry, .project, .background-education-entry, .contact-links a, .mobile-menu-panel",
       )).filter((element) => element.getClientRects().length > 0);
       return {
         overflow: root.scrollWidth > root.clientWidth + 1,

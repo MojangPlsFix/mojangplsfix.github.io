@@ -1,9 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import { Globe, Mail, MapPin, Phone } from "@lucide/astro";
-import { siGithub, siLinkedin } from "simple-icons";
+import { siGithub } from "simple-icons";
 import portraitImage from "@/assets/me.jpg";
 import BrandIcon from "@/components/icons/BrandIcon.astro";
+import { siLinkedin } from "@/components/icons/linkedin";
 import { getPortfolio, skillGroupIds } from "@/data/portfolio";
 import type { Locale } from "@/i18n/config";
 import { messages as dictionaries } from "@/i18n/messages";
@@ -28,7 +29,7 @@ const currentRole = data.currentEmploymentId;
           <li><span class="cv-contact-icon" aria-hidden="true"><Phone size={11} aria-hidden="true" /></span><a href={`tel:${data.cvOnly.phone.replaceAll(" ", "")}`}>{data.cvOnly.phone}</a></li>
           <li><span class="cv-contact-icon" aria-hidden="true"><MapPin size={11} aria-hidden="true" /></span><span>{data.cvOnly.location}</span></li>
           <li><span class="cv-contact-icon" aria-hidden="true"><Globe size={11} aria-hidden="true" /></span><a href={data.links.website}>{data.links.website.replace("https://", "")}</a></li>
-          <li><span class="cv-contact-icon" aria-hidden="true"><BrandIcon icon={siGithub} size={11} /></span><a href={data.links.github}>github.com/fabrossmann</a></li>
+          <li><span class="cv-contact-icon" aria-hidden="true"><BrandIcon icon={siGithub} size={11} /></span><a href={data.links.github}>github.com/MojangPlsFix</a></li>
           <li><span class="cv-contact-icon" aria-hidden="true"><BrandIcon icon={siLinkedin} size={11} /></span><a href={data.links.linkedin}>linkedin.com/in/fabrossmann</a></li>
         </ul>
         <p class="cv-personal">
@@ -47,11 +48,11 @@ const currentRole = data.currentEmploymentId;
       <div class="cv-timeline">
         {data.experience.map((item) => (
           <article class="cv-entry">
-            <time class="cv-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
-            <div>
+            <div class="cv-entry-line">
               <h3>{item.title} · {item.organization}</h3>
-              {item.id === currentRole && item.details && <ul class="cv-detail-list">{item.details.map((detail) => <li>{detail}</li>)}</ul>}
+              <time class="cv-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
             </div>
+            {item.id === currentRole && item.details && <ul class="cv-detail-list">{item.details.map((detail) => <li>{detail}</li>)}</ul>}
           </article>
         ))}
       </div>
@@ -74,8 +75,12 @@ const currentRole = data.currentEmploymentId;
       <div class="cv-education">
         {data.education.map((item) => (
           <article class="cv-entry cv-education-entry">
-            <p class="cv-date"><time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>{item.status && <span> · {item.status}</span>}</p>
-            <div><h3>{item.title} · {item.organization}</h3>{item.details?.map((detail) => <p class="cv-education-detail">{detail}</p>)}</div>
+            <div class="cv-entry-line">
+              <h3>{item.title} · {item.organization}</h3>
+              <time class="cv-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
+            </div>
+            {item.status && <p class="cv-education-detail">{item.status}</p>}
+            {item.details?.map((detail) => <p class="cv-education-detail">{detail}</p>)}
           </article>
         ))}
       </div>

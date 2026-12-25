@@ -1,5 +1,4 @@
 ---
-import TechnologyLabel from "@/components/icons/TechnologyLabel.astro";
 import { skillGroupIds, type WebsitePortfolio } from "@/data/portfolio";
 import type { Messages } from "@/i18n/messages";
 
@@ -12,13 +11,13 @@ const { data, messages } = Astro.props;
 ---
 <section id="skills" class="section-shell content-section" aria-labelledby="skills-title">
   <div class="section-heading"><h2 id="skills-title">{messages.skills.title}</h2></div>
-  <div class="skill-groups">
+  <div class="section-body tile-grid">
     {skillGroupIds.map((groupId) => (
-      <section class="skill-group" aria-labelledby={`skill-${groupId}`}>
+      <section class="tile skill-group" aria-labelledby={`skill-${groupId}`}>
         <h3 id={`skill-${groupId}`}>{data.skillGroupLabels[groupId]}</h3>
-        <ul class="tag-list">
+        <ul class="inline-list">
           {data.skills.filter((skill) => skill.groupId === groupId).map((skill) => (
-            <li data-has-icon={skill.icon ? "true" : undefined}><TechnologyLabel skill={skill} /></li>
+            <li>{skill.name}</li>
           ))}
         </ul>
       </section>

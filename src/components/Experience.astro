@@ -1,6 +1,5 @@
 ---
 import ExternalTextLink from "@/components/ExternalTextLink.astro";
-import TechnologyLabel from "@/components/icons/TechnologyLabel.astro";
 import type { WebsitePortfolio } from "@/data/portfolio";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
@@ -23,15 +22,15 @@ const primaryTechnologies = data.primaryTechnologyIds
   <span id="resume" class="anchor-alias" aria-hidden="true"></span>
   <div class="section-heading"><h2 id="experience-title">{messages.experience.title}</h2></div>
 
+  <div class="section-body">
   {currentExperience && (
-    <article class="timeline-card current-experience" data-current="true">
-      <div class="timeline-date">
+    <article class="entry tile current-experience" data-current="true">
+      <div class="entry-date">
         <time datetime={currentExperience.startDate}>
           {formatDateRange(currentExperience.startDate, currentExperience.endDate, locale)}
         </time>
-        <span class="status-label">{messages.experience.currentRole}</span>
       </div>
-      <div class="timeline-content">
+      <div>
         <h3>{currentExperience.title}</h3>
         {currentExperience.url ? (
           <ExternalTextLink href={currentExperience.url} class="organization-link" newTabLabel={messages.site.opensNewTab}>
@@ -41,8 +40,8 @@ const primaryTechnologies = data.primaryTechnologyIds
         {currentExperience.details && (
           <ul class="detail-list">{currentExperience.details.map((detail) => <li>{detail}</li>)}</ul>
         )}
-        <ul class="technology-list current-technologies" aria-label={messages.experience.technologiesLabel}>
-          {primaryTechnologies.map((skill) => <li><TechnologyLabel skill={skill} /></li>)}
+        <ul class="inline-list current-technologies" aria-label={messages.experience.technologiesLabel}>
+          {primaryTechnologies.map((skill) => <li>{skill.name}</li>)}
         </ul>
       </div>
     </article>
@@ -50,11 +49,11 @@ const primaryTechnologies = data.primaryTechnologyIds
 
   <section class="earlier-experience" aria-labelledby="earlier-experience-title">
     <h3 id="earlier-experience-title">{messages.experience.earlier}</h3>
-    <ol class="earlier-experience-list">
+    <ol class="entry-list tile">
       {earlierExperience.map((item) => (
         <li>
-          <article class="earlier-experience-entry">
-            <time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
+          <article class="entry earlier-experience-entry">
+            <time class="entry-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
             <div>
               <h4>{item.title}</h4>
               {item.url ? (
@@ -63,7 +62,7 @@ const primaryTechnologies = data.primaryTechnologyIds
                 </ExternalTextLink>
               ) : <p class="organization-link">{item.organization}</p>}
               {item.details && (
-                <ul class="detail-list compact-detail-list">{item.details.map((detail) => <li>{detail}</li>)}</ul>
+                <ul class="detail-list">{item.details.map((detail) => <li>{detail}</li>)}</ul>
               )}
             </div>
           </article>
@@ -71,4 +70,5 @@ const primaryTechnologies = data.primaryTechnologyIds
       ))}
     </ol>
   </section>
+  </div>
 </section>

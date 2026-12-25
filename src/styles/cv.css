@@ -1,4 +1,4 @@
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/ibm-plex-sans";
 
 @page {
   size: A4;
@@ -6,10 +6,31 @@
 }
 
 :root {
-  font-family: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
-  color: #26211e;
-  background: #d7d0ca;
+  --page: #dcdadd;
+  --bar: #ffffff;
+  --bar-text: #1c1b1d;
+  --bar-border: #dcdadd;
+  --bar-accent: #a3422f;
+  --bar-accent-text: #ffffff;
+  --bar-soft: #f8e7e1;
+  --bar-focus: #0a5fb4;
+  font-family: "IBM Plex Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  color: #1c1b1d;
+  background: var(--page);
   color-scheme: light;
+}
+
+/* The bar and backdrop follow the site theme. The paper is always white. */
+html[data-theme="dark"] {
+  --page: #29282b;
+  --bar: #171618;
+  --bar-text: #eeedef;
+  --bar-border: #3a383d;
+  --bar-accent: #ee9478;
+  --bar-accent-text: #25120d;
+  --bar-soft: #4a2b24;
+  --bar-focus: #8ec5ff;
+  color-scheme: dark;
 }
 
 * {
@@ -24,9 +45,9 @@ body {
 
 body {
   min-width: 210mm;
-  background: #d7d0ca;
-  color: #26211e;
-  font-size: 10pt;
+  background: var(--page);
+  color: #1c1b1d;
+  font-size: 10.5pt;
   line-height: 1.4;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
@@ -47,40 +68,50 @@ h1,
 h2,
 h3 {
   margin-top: 0;
-  color: #211c19;
+  color: #1c1b1d;
   line-height: 1.08;
 }
 
 h1 {
   margin-bottom: 1mm;
-  font-size: 26pt;
-  letter-spacing: -0.04em;
+  font-size: 30pt;
+  font-weight: 700;
+  /* Tighter text loses its spaces when software reads the PDF. */
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
 }
 
 h2 {
   padding-bottom: 1.4mm;
   margin-bottom: 2.7mm;
-  border-bottom: 0.25mm solid #d7b8aa;
-  color: #8d3525;
-  font-size: 11.5pt;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
+  border-bottom: 0.25mm solid #cfccd1;
+  color: #a3422f;
+  font-size: 13pt;
+  font-weight: 650;
+  letter-spacing: 0;
 }
 
 h3 {
-  margin-bottom: 0.8mm;
-  font-size: 10.1pt;
-  letter-spacing: -0.01em;
+  margin-bottom: 0;
+  line-height: 1.4;
+  font-size: 10.5pt;
+  letter-spacing: 0;
 }
 
 .cv-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  width: 210mm;
+  min-height: 4.5rem;
   align-items: center;
-  justify-content: flex-end;
-  gap: 2mm;
-  padding-inline: 1mm;
-  margin: 6mm auto 0;
+  gap: 1rem;
+  padding-inline: max(1rem, (100% - 82rem) / 2);
+  border-bottom: 1px solid var(--bar-border);
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 0.93rem;
+  font-weight: 600;
 }
 
 .cv-toolbar a {
@@ -88,61 +119,56 @@ h3 {
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  padding: 2mm 3mm;
-  border: 0.25mm solid #bda99a;
-  border-radius: 3mm;
-  background: #fffdf9;
-  color: #514943;
-  font-size: 9pt;
-  font-weight: 650;
+}
+
+.cv-toolbar > a:first-child {
+  margin-right: auto;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
 }
 
 .cv-toolbar > a:last-child {
-  border-color: #8d3525;
-  background: #8d3525;
-  color: #ffffff;
+  padding: 0.7rem 1.05rem;
+  border-radius: 3px;
+  background: var(--bar-accent);
+  color: var(--bar-accent-text);
 }
 
 .cv-toolbar a:focus-visible,
-.cv-toolbar button:focus-visible,
 .language-suggestion a:focus-visible,
 .language-suggestion button:focus-visible {
-  outline: 0.8mm solid #126b75;
-  outline-offset: 0.8mm;
+  outline: 3px solid var(--bar-focus);
+  outline-offset: 4px;
 }
 
 .cv-toolbar .language-switcher {
   display: inline-flex;
   align-items: center;
-  color: #6b6059;
-  font-size: 8.5pt;
-  font-weight: 680;
+  font-size: 0.82rem;
 }
 
 .cv-toolbar .language-switcher a {
   min-width: 44px;
-  padding-inline: 2mm;
-  border-color: transparent;
-  background: transparent;
 }
 
 .cv-toolbar .language-switcher a[aria-current="page"] {
-  color: #8d3525;
   text-decoration: underline;
-  text-underline-offset: 0.8mm;
+  text-decoration-color: var(--bar-accent);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.18em;
 }
 
 .language-suggestion {
   display: flex;
-  width: 210mm;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 2mm;
-  padding: 2mm 1mm;
-  margin: 2mm auto 0;
-  color: #514943;
-  font-size: 9pt;
+  justify-content: center;
+  gap: 0.35rem 0.85rem;
+  padding: 0.55rem 1rem;
+  background: var(--bar-soft);
+  color: var(--bar-text);
+  font-size: 0.9rem;
 }
 
 .language-suggestion[hidden] {
@@ -155,11 +181,13 @@ h3 {
 
 .language-suggestion a,
 .language-suggestion button {
+  display: inline-flex;
   min-height: 44px;
-  padding: 2mm;
+  align-items: center;
+  padding: 0.35rem 0.2rem;
   border: 0;
   background: transparent;
-  color: #8d3525;
+  color: inherit;
   cursor: pointer;
   font: inherit;
   font-weight: 680;
@@ -168,24 +196,27 @@ h3 {
 
 .cv-document {
   width: 210mm;
-  margin: 2mm auto 6mm;
+  margin: 8mm auto;
 }
 
 .cv-page {
   width: 210mm;
   height: 297mm;
-  padding: 13mm 13mm 11mm;
-  background: #fffdf9;
-  box-shadow: 0 4mm 14mm rgb(61 43 33 / 20%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 13mm 11mm;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
 }
 
 .cv-header {
   display: grid;
-  grid-template-columns: 30mm minmax(0, 1fr);
-  gap: 6mm;
+  grid-template-columns: minmax(0, 1fr) 32mm;
+  gap: 7mm;
   align-items: center;
-  padding-bottom: 5mm;
-  border-bottom: 0.45mm solid #a8422f;
+  padding: 11mm 0 5mm;
+  border-bottom: 1mm solid #a3422f;
 }
 
 .cv-header-content {
@@ -193,29 +224,29 @@ h3 {
 }
 
 .cv-portrait {
-  width: 30mm;
-  height: 30mm;
-  border: 0.35mm solid #d7b8aa;
-  border-radius: 3mm;
+  width: 32mm;
+  height: 32mm;
+  border-radius: 1.2mm;
+  order: 1;
   object-fit: cover;
   object-position: center top;
 }
 
 .cv-role {
   margin-bottom: 2.2mm;
-  color: #8d3525;
-  font-size: 12pt;
-  font-weight: 690;
+  color: #a3422f;
+  font-size: 12.5pt;
+  font-weight: 600;
 }
 
 .cv-contact-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.7mm 3mm;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.8mm 10mm;
   padding: 0;
   margin: 0;
-  color: #514943;
-  font-size: 7.8pt;
+  color: #2f2d31;
+  font-size: 10pt;
   list-style: none;
 }
 
@@ -238,7 +269,7 @@ h3 {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  color: #8d3525;
+  color: #a3422f;
 }
 
 .cv-contact-icon svg {
@@ -248,18 +279,18 @@ h3 {
 }
 
 .cv-personal {
-  margin: 1.4mm 0 0;
-  color: #70645c;
-  font-size: 8pt;
+  margin: 1mm 0 0;
+  color: #2f2d31;
+  font-size: 10pt;
 }
 
 .cv-section {
-  margin-top: 6mm;
+  margin-top: 4mm;
 }
 
 .cv-profile {
   margin-bottom: 0;
-  color: #4f4741;
+  color: #2f2d31;
 }
 
 .cv-timeline,
@@ -269,90 +300,80 @@ h3 {
 }
 
 .cv-entry {
-  display: grid;
-  grid-template-columns: 30mm minmax(0, 1fr);
-  gap: 3.5mm;
   break-inside: avoid;
 }
 
+.cv-entry-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5mm;
+}
+
 .cv-date {
-  margin-bottom: 0;
-  color: #70645c;
-  font-size: 8.4pt;
-  font-weight: 650;
+  flex: 0 0 auto;
+  color: #2f2d31;
+  font-size: 10pt;
 }
 
 .cv-detail-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3mm;
-  padding: 0;
-  margin: 1.2mm 0 0;
-  color: #514943;
-  list-style-position: inside;
+  gap: 0.6mm;
+  padding: 0 0 0 4mm;
+  margin: 1mm 0 0;
+  color: #2f2d31;
 }
 
 .cv-detail-list li::marker {
-  color: #a8422f;
+  color: #a3422f;
 }
 
 .cv-skills {
   display: grid;
-  gap: 1.8mm;
+  gap: 1.2mm;
   margin-bottom: 0;
-}
-
-.cv-skills > div {
-  display: grid;
-  grid-template-columns: 38mm minmax(0, 1fr);
-  gap: 3.5mm;
 }
 
 .cv-skills dt,
 .cv-facts dt {
-  color: #8d3525;
-  font-weight: 700;
+  display: inline;
+  color: #1c1b1d;
+  font-weight: 650;
+}
+
+.cv-skills dt::after,
+.cv-facts dt::after {
+  content: ": ";
 }
 
 .cv-skills dd,
 .cv-facts dd {
+  display: inline;
   margin: 0;
-  color: #514943;
 }
 
 .cv-education-detail {
-  margin: 1mm 0 0;
-  color: #514943;
-  font-size: 8.4pt;
-}
-
-.cv-final-section {
-  margin-top: 6mm;
+  margin: 0.4mm 0 0;
+  font-size: 10pt;
 }
 
 .cv-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3mm;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 12mm;
   margin-bottom: 0;
-}
-
-.cv-facts > div {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 1.5mm;
 }
 
 .cv-qualifications {
   display: grid;
-  gap: 1.8mm;
+  gap: 0.8mm;
   padding-inline-start: 4mm;
   margin-bottom: 0;
-  color: #514943;
+  color: #2f2d31;
 }
 
 .cv-qualifications li::marker {
-  color: #a8422f;
+  color: #a3422f;
 }
 
 @media print {

@@ -2,7 +2,8 @@ import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
 import { decideDensity, firstOverflowingSection } from "./fitting";
 import { resizePhoto, validatePhotoFile } from "./photo";
-import { renderCvPreview } from "./renderer";
+import { createExampleDraft } from "./example";
+import { isDraftEmpty, renderCvPreview } from "./renderer";
 import {
   accentIds,
   createBullet,
@@ -71,14 +72,17 @@ function labelledControl(
   control.dataset.field = options.field;
   if (options.parentId) control.dataset.parentId = options.parentId;
   if (control instanceof HTMLInputElement) control.type = options.type ?? "text";
+  if (control instanceof HTMLTextAreaElement) control.rows = 2;
   if (options.placeholder) control.placeholder = options.placeholder;
   wrapper.append(label, control);
   return wrapper;
 }
 
-function actionButton(label: string, action: string, collection: string, id: string, disabled = false): HTMLButtonElement {
-  const button = createElement("button", "builder-small-button", label);
+function actionButton(symbol: string, label: string, action: string, collection: string, id: string, disabled = false): HTMLButtonElement {
+  const button = createElement("button", "builder-icon-button", symbol);
   button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
   button.dataset.action = action;
   button.dataset.collection = collection;
   button.dataset.entryId = id;
@@ -86,38 +90,74 @@ function actionButton(label: string, action: string, collection: string, id: str
   return button;
 }
 
-function appendEntryActions(
-  fieldset: HTMLFieldSetElement,
-  collection: CollectionName,
+function entryActions(
+  collection: CollectionName | "bullets",
   id: string,
   index: number,
   length: number,
   label: string,
   messages: Messages,
-): void {
+): HTMLDivElement {
+  const suffix = collection === "bullets" ? "-bullet" : "";
+  const target = `${label} ${index + 1}`;
   const actions = createElement("div", "builder-entry-actions");
-  const up = actionButton(messages.builder.moveUp, "move-up", collection, id, index === 0);
-  const down = actionButton(messages.builder.moveDown, "move-down", collection, id, index === length - 1);
-  const remove = actionButton(messages.builder.remove, "remove", collection, id);
-  up.setAttribute("aria-label", `${messages.builder.moveUp}: ${label} ${index + 1}`);
-  down.setAttribute("aria-label", `${messages.builder.moveDown}: ${label} ${index + 1}`);
-  remove.setAttribute("aria-label", `${messages.builder.remove}: ${label} ${index + 1}`);
-  actions.append(up, down, remove);
-  fieldset.append(actions);
+  if (length > 1) {
+    actions.append(
+      actionButton("↑", `${messages.builder.moveUp}: ${target}`, `move-up${suffix}`, collection, id, index === 0),
+      actionButton("↓", `${messages.builder.moveDown}: ${target}`, `move-down${suffix}`, collection, id, index === length - 1),
+    );
+  }
+  const remove = actionButton("×", `${messages.builder.remove}: ${target}`, `remove${suffix}`, collection, id);
+  remove.classList.add("builder-remove-button");
+  actions.append(remove);
+  return actions;
+}
+
+/** Pointer shortcut for sorting. The arrow buttons do the same for keyboard and screen reader users. */
+function dragHandle(length: number, messages: Messages): HTMLElement[] {
+  if (length < 2) return [];
+  const handle = createElement("span", "builder-drag-handle", "⠿");
+  handle.dataset.drag = "";
+  handle.title = messages.builder.dragHandle;
+  handle.setAttribute("aria-hidden", "true");
+  return [handle];
+}
+
+function entryTitle(primary: string, secondary: string, fallback: string): string {
+  return [primary.trim(), secondary.trim()].filter(Boolean).join(" · ") || fallback;
+}
+
+/** One line per record: its fields, then the move and remove buttons. */
+function rowEntry(label: string, index: number, length: number, id: string, fields: HTMLElement[], actions: HTMLElement, messages: Messages): HTMLFieldSetElement {
+  const fieldset = createElement("fieldset", "builder-row-entry");
+  fieldset.dataset.sortId = id;
+  const row = createElement("div", "builder-row");
+  const group = createElement("div", "builder-row-fields");
+  group.append(...fields);
+  row.append(...dragHandle(length, messages), group, actions);
+  fieldset.append(createElement("legend", "sr-only", `${label} ${index + 1}`), row);
+  return fieldset;
+}
+
+function cardEntry(title: string, length: number, id: string, actions: HTMLElement, messages: Messages): HTMLFieldSetElement {
+  const fieldset = createElement("fieldset", "builder-entry");
+  fieldset.dataset.sortId = id;
+  const legend = createElement("legend", "sr-only", title);
+  const header = createElement("div", "builder-entry-header");
+  const visibleTitle = createElement("p", "builder-entry-title", title);
+  visibleTitle.setAttribute("aria-hidden", "true");
+  header.append(...dragHandle(length, messages), visibleTitle, actions);
+  fieldset.append(legend, header);
+  return fieldset;
 }
 
 function renderLinks(container: HTMLElement, entries: ProfessionalLink[], messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry");
-    fieldset.dataset.entryId = entry.id;
-    const legend = createElement("legend", undefined, `${messages.builder.professionalLinks} ${index + 1}`);
-    fieldset.append(
-      legend,
+    const fieldset = rowEntry(messages.builder.professionalLinks, index, entries.length, entry.id, [
       labelledControl(messages.builder.linkLabel, `link-label-${entry.id}`, entry.label, { collection: "links", entryId: entry.id, field: "label" }),
       labelledControl(messages.builder.linkUrl, `link-url-${entry.id}`, entry.url, { type: "url", collection: "links", entryId: entry.id, field: "url", placeholder: "https://" }),
-    );
-    appendEntryActions(fieldset, "links", entry.id, index, entries.length, messages.builder.professionalLinks, messages);
+    ], entryActions("links", entry.id, index, entries.length, messages.builder.professionalLinks, messages), messages);
     container.append(fieldset);
   });
 }
@@ -125,7 +165,7 @@ function renderLinks(container: HTMLElement, entries: ProfessionalLink[], messag
 function renderBullets(container: HTMLElement, entry: ExperienceEntry, messages: Messages): void {
   container.replaceChildren();
   entry.bullets.forEach((bullet, index) => {
-    const row = createElement("div", "builder-bullet-row");
+    const row = createElement("div", "builder-row");
     const field = labelledControl(`${messages.builder.bulletPoints} ${index + 1}`, `bullet-${bullet.id}`, bullet.text, {
       multiline: true,
       collection: "bullets",
@@ -133,13 +173,10 @@ function renderBullets(container: HTMLElement, entry: ExperienceEntry, messages:
       parentId: entry.id,
       field: "text",
     });
-    const actions = createElement("div", "builder-bullet-actions");
-    const up = actionButton(messages.builder.moveUp, "move-up-bullet", "bullets", bullet.id, index === 0);
-    const down = actionButton(messages.builder.moveDown, "move-down-bullet", "bullets", bullet.id, index === entry.bullets.length - 1);
-    const remove = actionButton(messages.builder.remove, "remove-bullet", "bullets", bullet.id);
-    for (const button of [up, down, remove]) button.dataset.parentId = entry.id;
-    actions.append(up, down, remove);
-    row.append(field, actions);
+    const actions = entryActions("bullets", bullet.id, index, entry.bullets.length, messages.builder.bulletPoints, messages);
+    for (const button of actions.querySelectorAll("button")) button.dataset.parentId = entry.id;
+    row.dataset.sortId = bullet.id;
+    row.append(...dragHandle(entry.bullets.length, messages), field, actions);
     container.append(row);
   });
 }
@@ -147,16 +184,14 @@ function renderBullets(container: HTMLElement, entry: ExperienceEntry, messages:
 function renderExperience(container: HTMLElement, entries: ExperienceEntry[], messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry builder-history-entry");
-    fieldset.dataset.entryId = entry.id;
-    fieldset.append(createElement("legend", undefined, `${messages.builder.experience} ${index + 1}`));
+    const fieldset = cardEntry(entryTitle(entry.role, entry.organization, `${messages.builder.experience} ${index + 1}`), entries.length, entry.id, entryActions("experience", entry.id, index, entries.length, messages.builder.experience, messages), messages);
     const grid = createElement("div", "builder-entry-grid");
     grid.append(
       labelledControl(messages.builder.role, `${entry.id}-role`, entry.role, { collection: "experience", entryId: entry.id, field: "role" }),
       labelledControl(messages.builder.organization, `${entry.id}-organization`, entry.organization, { collection: "experience", entryId: entry.id, field: "organization" }),
+      labelledControl(messages.builder.startDate, `${entry.id}-startDate`, entry.startDate, { type: "month", placeholder: messages.builder.datePlaceholder, collection: "experience", entryId: entry.id, field: "startDate" }),
+      labelledControl(messages.builder.endDate, `${entry.id}-endDate`, entry.endDate, { type: "month", placeholder: messages.builder.datePlaceholder, collection: "experience", entryId: entry.id, field: "endDate" }),
       labelledControl(messages.builder.entryLocation, `${entry.id}-location`, entry.location, { collection: "experience", entryId: entry.id, field: "location" }),
-      labelledControl(messages.builder.startDate, `${entry.id}-startDate`, entry.startDate, { type: "month", collection: "experience", entryId: entry.id, field: "startDate" }),
-      labelledControl(messages.builder.endDate, `${entry.id}-endDate`, entry.endDate, { type: "month", collection: "experience", entryId: entry.id, field: "endDate" }),
     );
     const endDate = grid.querySelector<HTMLInputElement>(`#${CSS.escape(`${entry.id}-endDate`)}`);
     if (endDate) endDate.disabled = entry.current;
@@ -183,7 +218,6 @@ function renderExperience(container: HTMLElement, entries: ExperienceEntry[], me
     addBullet.dataset.collection = "bullets";
     addBullet.dataset.parentId = entry.id;
     fieldset.append(bulletHeading, bullets, addBullet);
-    appendEntryActions(fieldset, "experience", entry.id, index, entries.length, messages.builder.experience, messages);
     container.append(fieldset);
   });
 }
@@ -191,20 +225,17 @@ function renderExperience(container: HTMLElement, entries: ExperienceEntry[], me
 function renderEducation(container: HTMLElement, entries: EducationEntry[], messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry builder-history-entry");
-    fieldset.dataset.entryId = entry.id;
-    fieldset.append(createElement("legend", undefined, `${messages.builder.education} ${index + 1}`));
+    const fieldset = cardEntry(entryTitle(entry.qualification, entry.institution, `${messages.builder.education} ${index + 1}`), entries.length, entry.id, entryActions("education", entry.id, index, entries.length, messages.builder.education, messages), messages);
     const grid = createElement("div", "builder-entry-grid");
     grid.append(
       labelledControl(messages.builder.qualification, `${entry.id}-qualification`, entry.qualification, { collection: "education", entryId: entry.id, field: "qualification" }),
       labelledControl(messages.builder.institution, `${entry.id}-institution`, entry.institution, { collection: "education", entryId: entry.id, field: "institution" }),
+      labelledControl(messages.builder.startDate, `${entry.id}-startDate`, entry.startDate, { type: "month", placeholder: messages.builder.datePlaceholder, collection: "education", entryId: entry.id, field: "startDate" }),
+      labelledControl(messages.builder.endDate, `${entry.id}-endDate`, entry.endDate, { type: "month", placeholder: messages.builder.datePlaceholder, collection: "education", entryId: entry.id, field: "endDate" }),
       labelledControl(messages.builder.entryLocation, `${entry.id}-location`, entry.location, { collection: "education", entryId: entry.id, field: "location" }),
-      labelledControl(messages.builder.startDate, `${entry.id}-startDate`, entry.startDate, { type: "month", collection: "education", entryId: entry.id, field: "startDate" }),
-      labelledControl(messages.builder.endDate, `${entry.id}-endDate`, entry.endDate, { type: "month", collection: "education", entryId: entry.id, field: "endDate" }),
       labelledControl(messages.builder.details, `${entry.id}-details`, entry.details, { multiline: true, collection: "education", entryId: entry.id, field: "details" }),
     );
     fieldset.append(grid);
-    appendEntryActions(fieldset, "education", entry.id, index, entries.length, messages.builder.education, messages);
     container.append(fieldset);
   });
 }
@@ -212,15 +243,11 @@ function renderEducation(container: HTMLElement, entries: EducationEntry[], mess
 function renderSkillGroups(container: HTMLElement, entries: SkillGroupEntry[], messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry");
-    fieldset.append(
-      createElement("legend", undefined, `${messages.builder.skillGroups} ${index + 1}`),
+    const fieldset = rowEntry(messages.builder.skillGroups, index, entries.length, entry.id, [
       labelledControl(messages.builder.groupName, `${entry.id}-name`, entry.name, { collection: "skillGroups", entryId: entry.id, field: "name" }),
       labelledControl(messages.builder.skills, `${entry.id}-skills`, entry.skills, { collection: "skillGroups", entryId: entry.id, field: "skills" }),
-    );
-    const help = createElement("p", "builder-field-help", messages.builder.skillsHelp);
-    fieldset.append(help);
-    appendEntryActions(fieldset, "skillGroups", entry.id, index, entries.length, messages.builder.skillGroups, messages);
+    ], entryActions("skillGroups", entry.id, index, entries.length, messages.builder.skillGroups, messages), messages);
+    if (index === entries.length - 1) fieldset.append(createElement("p", "builder-field-help", messages.builder.skillsHelp));
     container.append(fieldset);
   });
 }
@@ -228,13 +255,10 @@ function renderSkillGroups(container: HTMLElement, entries: SkillGroupEntry[], m
 function renderLanguages(container: HTMLElement, entries: LanguageEntry[], messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry builder-inline-entry");
-    fieldset.append(
-      createElement("legend", undefined, `${messages.builder.languages} ${index + 1}`),
+    const fieldset = rowEntry(messages.builder.languages, index, entries.length, entry.id, [
       labelledControl(messages.builder.languageName, `${entry.id}-name`, entry.name, { collection: "languages", entryId: entry.id, field: "name" }),
       labelledControl(messages.builder.languageLevel, `${entry.id}-level`, entry.level, { collection: "languages", entryId: entry.id, field: "level" }),
-    );
-    appendEntryActions(fieldset, "languages", entry.id, index, entries.length, messages.builder.languages, messages);
+    ], entryActions("languages", entry.id, index, entries.length, messages.builder.languages, messages), messages);
     container.append(fieldset);
   });
 }
@@ -242,12 +266,9 @@ function renderLanguages(container: HTMLElement, entries: LanguageEntry[], messa
 function renderTextEntries(container: HTMLElement, entries: TextEntry[], collection: "qualifications" | "interests", label: string, messages: Messages): void {
   container.replaceChildren();
   entries.forEach((entry, index) => {
-    const fieldset = createElement("fieldset", "builder-entry builder-inline-entry");
-    fieldset.append(
-      createElement("legend", undefined, `${label} ${index + 1}`),
-      labelledControl(label, `${entry.id}-text`, entry.text, { collection, entryId: entry.id, field: "text" }),
-    );
-    appendEntryActions(fieldset, collection, entry.id, index, entries.length, label, messages);
+    const field = labelledControl(`${label} ${index + 1}`, `${entry.id}-text`, entry.text, { collection, entryId: entry.id, field: "text" });
+    field.querySelector("label")?.classList.add("sr-only");
+    const fieldset = rowEntry(label, index, entries.length, entry.id, [field], entryActions(collection, entry.id, index, entries.length, label, messages), messages);
     container.append(fieldset);
   });
 }
@@ -278,6 +299,12 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
   const validationSummary = queryRequired<HTMLElement>(app, "[data-validation-summary]");
   const photoInput = queryRequired<HTMLInputElement>(app, "#builder-photo");
   const removePhoto = queryRequired<HTMLButtonElement>(app, "[data-remove-photo]");
+  const zoomButton = queryRequired<HTMLButtonElement>(app, "[data-zoom]");
+  const examplePanel = queryRequired<HTMLElement>(app, "[data-example-panel]");
+  const undoBar = queryRequired<HTMLElement>(app, "[data-undo-bar]");
+  const undoText = queryRequired<HTMLElement>(app, "[data-undo-text]");
+  const confirmDialog = queryRequired<HTMLDialogElement>(app, "[data-confirm]");
+  const moveStatus = queryRequired<HTMLElement>(app, "[data-move-status]");
   const lists = {
     links: queryRequired<HTMLElement>(app, "[data-list=links]"),
     experience: queryRequired<HTMLElement>(app, "[data-list=experience]"),
@@ -315,6 +342,7 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
   let saveTimer = 0;
   let fitToken = 0;
   let overflow = false;
+  let wholePage = true;
   let activeTab: "edit" | "preview" = "edit";
   const mobileTabs = window.matchMedia("(max-width: 63.99rem)");
 
@@ -332,7 +360,7 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
       const control = form.elements.namedItem(id);
       if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement) control.value = value;
     }
-    for (const radio of form.querySelectorAll<HTMLInputElement>("input[name=accent]")) radio.checked = radio.value === draft.accent;
+    for (const radio of app.querySelectorAll<HTMLInputElement>("input[name=accent]")) radio.checked = radio.value === draft.accent;
     removePhoto.hidden = !draft.identity.photo;
     photoInput.value = "";
   }
@@ -343,8 +371,8 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     renderEducation(lists.education, draft.education, config.messages);
     renderSkillGroups(lists.skillGroups, draft.skillGroups, config.messages);
     renderLanguages(lists.languages, draft.languages, config.messages);
-    renderTextEntries(lists.qualifications, draft.qualifications, "qualifications", config.messages.builder.qualifications, config.messages);
-    renderTextEntries(lists.interests, draft.interests, "interests", config.messages.builder.interests, config.messages);
+    renderTextEntries(lists.qualifications, draft.qualifications, "qualifications", config.messages.document.qualifications, config.messages);
+    renderTextEntries(lists.interests, draft.interests, "interests", config.messages.document.interests, config.messages);
   }
 
   function clearValidation(): void {
@@ -357,8 +385,12 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     const naturalWidth = preview.offsetWidth;
     const naturalHeight = preview.offsetHeight;
     if (!naturalWidth || !naturalHeight) return;
-    const available = Math.max(1, previewViewport.clientWidth - 4);
-    const scale = Math.min(1, available / naturalWidth);
+    const style = getComputedStyle(previewViewport);
+    const available = Math.max(1, previewViewport.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight));
+    // The viewport has a height limit only beside the editor. On small screens the page fits the width.
+    const maxHeight = Number.parseFloat(style.maxHeight) - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom) - 2;
+    const heightScale = wholePage && maxHeight > 0 ? maxHeight / naturalHeight : 1;
+    const scale = Math.min(1, available / naturalWidth, heightScale);
     preview.style.setProperty("--preview-scale", String(scale));
     previewScaler.style.width = `${Math.ceil(naturalWidth * scale)}px`;
     previewScaler.style.height = `${Math.ceil(naturalHeight * scale)}px`;
@@ -400,7 +432,11 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     const decision = decideDensity(standardFits, compactFits, overflowId);
     preview.dataset.density = decision.density;
     overflow = !decision.fits;
-    if (decision.fits) {
+    const empty = isDraftEmpty(draft);
+    examplePanel.hidden = !empty;
+    if (empty) {
+      fitStatus.textContent = config.messages.builder.emptyStatus;
+    } else if (decision.fits) {
       fitStatus.textContent = decision.density === "standard" ? config.messages.builder.fitStandard : config.messages.builder.fitCompact;
     } else {
       const sectionLabel = config.documentMessages[draft.documentLanguage][overflowId as keyof Messages["document"]] ?? overflowId;
@@ -447,6 +483,76 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     });
   }
 
+  interface RemovedItem { collection: CollectionName | "bullets"; parentId: string; index: number; item: { readonly id: string }; label: string }
+  let removedItems: RemovedItem[] = [];
+
+  function itemsFor(collection: CollectionName | "bullets", parentId = ""): { readonly id: string }[] | undefined {
+    if (collection === "bullets") return findItem(draft.experience, parentId)?.bullets;
+    return collection === "links" ? draft.identity.links : draft[collection];
+  }
+
+  function describeItem(collection: CollectionName | "bullets", item: { readonly id: string }, index: number): string {
+    const values = item as unknown as Record<string, unknown>;
+    const text = (field: string) => typeof values[field] === "string" ? values[field] : "";
+    const labels = config.messages.builder;
+    switch (collection) {
+      case "experience": return entryTitle(text("role"), text("organization"), `${labels.experience} ${index + 1}`);
+      case "education": return entryTitle(text("qualification"), text("institution"), `${labels.education} ${index + 1}`);
+      case "links": return entryTitle(text("label"), "", `${labels.professionalLinks} ${index + 1}`);
+      case "skillGroups": return entryTitle(text("name"), "", `${labels.skillGroups} ${index + 1}`);
+      case "languages": return entryTitle(text("name"), "", `${labels.languages} ${index + 1}`);
+      case "bullets": return entryTitle(text("text"), "", `${labels.bulletPoints} ${index + 1}`);
+      default: return entryTitle(text("text"), "", `${config.messages.document[collection]} ${index + 1}`);
+    }
+  }
+
+  function hasContent(item: { readonly id: string }): boolean {
+    return Object.entries(item).some(([key, value]) => {
+      if (key === "id") return false;
+      if (Array.isArray(value)) return value.some(hasContent);
+      return typeof value === "string" && value.trim().length > 0;
+    });
+  }
+
+  function askToConfirm(message: string, acceptLabel: string): Promise<boolean> {
+    queryRequired<HTMLElement>(confirmDialog, "[data-confirm-text]").textContent = message;
+    queryRequired<HTMLButtonElement>(confirmDialog, "[data-confirm-accept]").textContent = acceptLabel;
+    // Escape closes the dialog without setting a value, so clear the previous answer.
+    confirmDialog.returnValue = "";
+    confirmDialog.showModal();
+    return new Promise((resolve) => {
+      confirmDialog.addEventListener("close", () => resolve(confirmDialog.returnValue === "confirm"), { once: true });
+    });
+  }
+
+  function showUndo(): void {
+    const last = removedItems.at(-1);
+    undoBar.hidden = !last;
+    undoText.textContent = last ? config.messages.builder.removed.replace("{item}", () => last.label) : "";
+  }
+
+  function forgetRemoved(): void {
+    removedItems = [];
+    showUndo();
+  }
+
+  function sortNode(id: string): HTMLElement | null {
+    return form.querySelector<HTMLElement>(`[data-sort-id="${CSS.escape(id)}"]`);
+  }
+
+  function flash(id: string): void {
+    sortNode(id)?.classList.add("builder-flash");
+  }
+
+  function announceMove(collection: CollectionName | "bullets", items: { readonly id: string }[], id: string): void {
+    const position = items.findIndex((item) => item.id === id);
+    if (position < 0) return;
+    moveStatus.textContent = config.messages.builder.moved
+      .replace("{position}", String(position + 1))
+      .replace("{total}", String(items.length))
+      .replace("{item}", () => describeItem(collection, items[position], position));
+  }
+
   function updateDynamicField(control: TextControl): boolean {
     const collection = control.dataset.collection;
     const id = control.dataset.entryId;
@@ -469,6 +575,10 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     if (collection === "interests") entry = findItem(draft.interests, id);
     if (!entry || !(field in entry)) return false;
     (entry as unknown as Record<string, unknown>)[field] = value;
+    if (collection === "experience" || collection === "education") {
+      const title = describeItem(collection, entry, (itemsFor(collection) ?? []).indexOf(entry));
+      for (const node of sortNode(id)?.querySelectorAll(":scope > legend, .builder-entry-title") ?? []) node.textContent = title;
+    }
     if (collection === "experience" && field === "current" && value === true) {
       (entry as unknown as ExperienceEntry).endDate = "";
       const endDate = form.querySelector<HTMLInputElement>(`#${CSS.escape(`${id}-endDate`)}`);
@@ -481,7 +591,7 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     return true;
   }
 
-  form.addEventListener("input", (event) => {
+  app.addEventListener("input", (event) => {
     const control = event.target;
     if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement)) return;
     if (control.dataset.collection) {
@@ -502,14 +612,14 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     markChanged();
   });
 
-  form.addEventListener("click", (event) => {
+  form.addEventListener("click", async (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[data-action], button[data-add]");
     if (!button) return;
     const add = button.dataset.add as CollectionName | undefined;
     if (add) {
       let id = "";
       if (add === "links") { const entry = createProfessionalLink(); draft.identity.links.push(entry); id = entry.id; }
-      if (add === "experience") { const entry = createExperienceEntry(); draft.experience.push(entry); id = entry.id; }
+      if (add === "experience") { const entry = createExperienceEntry(); entry.bullets.push(createBullet()); draft.experience.push(entry); id = entry.id; }
       if (add === "education") { const entry = createEducationEntry(); draft.education.push(entry); id = entry.id; }
       if (add === "skillGroups") { const entry = createSkillGroupEntry(); draft.skillGroups.push(entry); id = entry.id; }
       if (add === "languages") { const entry = createLanguageEntry(); draft.languages.push(entry); id = entry.id; }
@@ -522,45 +632,121 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     }
     const action = button.dataset.action;
     const collection = button.dataset.collection as CollectionName | "bullets" | undefined;
-    const id = button.dataset.entryId ?? "";
-    if (collection === "bullets") {
-      const experience = findItem(draft.experience, button.dataset.parentId ?? "");
-      if (!experience) return;
-      if (action === "add-bullet") {
-        const bullet = createBullet();
-        experience.bullets.push(bullet);
-        renderEditor();
-        focusEntry(experience.id);
-      } else {
-        const index = experience.bullets.findIndex((bullet) => bullet.id === id);
-        if (action === "remove-bullet" && index >= 0) experience.bullets.splice(index, 1);
-        if (action === "move-up-bullet") moveItem(experience.bullets, id, -1);
-        if (action === "move-down-bullet") moveItem(experience.bullets, id, 1);
-        renderEditor();
-        focusEntry(experience.id);
-      }
+    const parentId = button.dataset.parentId ?? "";
+    const items = collection && itemsFor(collection, parentId);
+    if (!action || !collection || !items) return;
+    if (action === "add-bullet") {
+      const bullet = createBullet();
+      items.push(bullet);
+      renderEditor();
+      focusEntry(bullet.id);
       markChanged();
       return;
     }
-    if (!collection) return;
-    const arrays: Record<CollectionName, { readonly id: string }[]> = {
-      links: draft.identity.links,
-      experience: draft.experience,
-      education: draft.education,
-      skillGroups: draft.skillGroups,
-      languages: draft.languages,
-      qualifications: draft.qualifications,
-      interests: draft.interests,
-    };
-    const items = arrays[collection];
-    const index = items.findIndex((entry) => entry.id === id);
-    if (action === "remove" && index >= 0) items.splice(index, 1);
-    if (action === "move-up") moveItem(items, id, -1);
-    if (action === "move-down") moveItem(items, id, 1);
-    renderEditor();
-    if (action !== "remove") focusEntry(id);
-    else queryRequired<HTMLButtonElement>(form, `[data-add="${collection}"]`).focus();
+    const id = button.dataset.entryId ?? "";
+    const index = items.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    if (action.startsWith("remove")) {
+      const label = describeItem(collection, items[index], index);
+      if (hasContent(items[index])) {
+        const question = config.messages.builder.removeConfirm.replace("{item}", () => label);
+        if (!await askToConfirm(question, config.messages.builder.remove)) return;
+      }
+      const [item] = items.splice(index, 1);
+      removedItems.push({ collection, parentId, index, item, label });
+      renderEditor();
+      showUndo();
+      queryRequired<HTMLButtonElement>(undoBar, "[data-undo]").focus({ preventScroll: true });
+    } else {
+      const top = button.getBoundingClientRect().top;
+      if (!moveItem(items, id, action.startsWith("move-up") ? -1 : 1)) return;
+      renderEditor();
+      flash(id);
+      announceMove(collection, items, id);
+      // Keep the same button under the pointer, so it can be pressed again.
+      const buttons = Array.from(sortNode(id)?.querySelectorAll<HTMLButtonElement>(`button[data-entry-id="${CSS.escape(id)}"]`) ?? []);
+      const same = buttons.find((candidate) => candidate.dataset.action === action);
+      const next = same?.disabled ? buttons.find((candidate) => !candidate.disabled) : same;
+      if (same) window.scrollBy({ top: same.getBoundingClientRect().top - top, behavior: "instant" });
+      next?.focus({ preventScroll: true });
+    }
     markChanged();
+  });
+
+  queryRequired<HTMLButtonElement>(undoBar, "[data-undo]").addEventListener("click", () => {
+    const last = removedItems.pop();
+    const items = last && itemsFor(last.collection, last.parentId);
+    if (last && items) {
+      items.splice(Math.min(last.index, items.length), 0, last.item);
+      renderEditor();
+      flash(last.item.id);
+      sortNode(last.item.id)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      focusEntry(last.item.id);
+      markChanged();
+    }
+    showUndo();
+  });
+  queryRequired<HTMLButtonElement>(undoBar, "[data-undo-dismiss]").addEventListener("click", forgetRemoved);
+
+  form.addEventListener("pointerdown", (event) => {
+    const handle = (event.target as Element).closest<HTMLElement>("[data-drag]");
+    const node = handle?.closest<HTMLElement>("[data-sort-id]");
+    const list = node?.parentElement;
+    if (!handle || !node || !list || event.button !== 0) return;
+    event.preventDefault();
+    const id = node.dataset.sortId ?? "";
+    const parentId = list.dataset.bulletsFor ?? "";
+    const collection = (parentId ? "bullets" : list.dataset.list) as CollectionName | "bullets";
+    // Long entries shrink to their title while sorting. Scroll so the handle stays under the pointer.
+    const top = handle.getBoundingClientRect().top;
+    list.classList.add("builder-sorting");
+    node.classList.add("builder-dragging");
+    window.scrollBy({ top: handle.getBoundingClientRect().top - top, behavior: "instant" });
+
+    const middle = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const start = node.getBoundingClientRect();
+    const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== event.pointerId) return;
+      const y = moveEvent.clientY;
+      // Swap once the dragged entry would cover half of its neighbour.
+      const draggedTop = start.top + y - event.clientY;
+      const draggedBottom = draggedTop + start.height;
+      // Move the neighbours instead of the dragged node, which must stay attached to receive touch events.
+      while (node.previousElementSibling && draggedTop < middle(node.previousElementSibling)) node.after(node.previousElementSibling);
+      while (node.nextElementSibling && draggedBottom > middle(node.nextElementSibling)) node.before(node.nextElementSibling);
+      if (y < 170) window.scrollBy({ top: -14, behavior: "instant" });
+      if (y > window.innerHeight - 60) window.scrollBy({ top: 14, behavior: "instant" });
+    };
+    const finish = (commit: boolean) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      const order = Array.from(list.children, (child) => (child as HTMLElement).dataset.sortId ?? "");
+      const items = itemsFor(collection, parentId);
+      const changed = commit && items !== undefined && items.some((item, index) => item.id !== order[index]);
+      const position = handle.getBoundingClientRect().top;
+      list.classList.remove("builder-sorting");
+      if (changed) items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      renderEditor();
+      const newHandle = sortNode(id)?.querySelector("[data-drag]");
+      if (newHandle) window.scrollBy({ top: newHandle.getBoundingClientRect().top - position, behavior: "instant" });
+      if (changed) {
+        flash(id);
+        announceMove(collection, items, id);
+        markChanged();
+      }
+    };
+    const onUp = (upEvent: PointerEvent) => { if (upEvent.pointerId === event.pointerId) finish(true); };
+    const onCancel = () => finish(false);
+    const onKey = (keyEvent: KeyboardEvent) => { if (keyEvent.key === "Escape") { keyEvent.preventDefault(); finish(false); } };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey, true);
   });
 
   photoInput.addEventListener("change", async () => {
@@ -592,6 +778,29 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
     markChanged();
   });
 
+  queryRequired<HTMLButtonElement>(app, "[data-example]").addEventListener("click", () => {
+    draft = createExampleDraft(config.interfaceLocale);
+    forgetRemoved();
+    setStaticValues();
+    renderEditor();
+    markChanged();
+    queryRequired<HTMLInputElement>(form, "#identity-name").focus();
+  });
+
+  zoomButton.addEventListener("click", () => {
+    wholePage = !wholePage;
+    zoomButton.textContent = (wholePage ? zoomButton.dataset.labelWidth : zoomButton.dataset.labelPage) ?? "";
+    scalePreview();
+  });
+
+  // Browsers suggest the page title as the PDF file name.
+  const pageTitle = document.title;
+  window.addEventListener("beforeprint", () => {
+    const name = draft.identity.name.trim();
+    if (name) document.title = `${name} ${config.messages.builder.fileSuffix}`;
+  });
+  window.addEventListener("afterprint", () => { document.title = pageTitle; });
+
   function showValidation(issues: ValidationIssue[]): void {
     validationSummary.replaceChildren();
     const list = createElement("ul");
@@ -619,13 +828,14 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
   });
 
   queryRequired<HTMLButtonElement>(app, "[data-delete-draft]").addEventListener("click", async () => {
-    if (!window.confirm(config.messages.builder.deleteConfirm)) return;
+    if (!await askToConfirm(config.messages.builder.deleteConfirm, config.messages.builder.deleteDraft)) return;
     window.clearTimeout(saveTimer);
     await store.clear().catch(() => undefined);
     draft = createEmptyDraft(config.interfaceLocale);
     setStaticValues();
     renderEditor();
     clearValidation();
+    forgetRemoved();
     saveStatus.textContent = config.messages.builder.deleted;
     scheduleFit();
   });
@@ -677,6 +887,7 @@ export async function startCvBuilder(config: CvBuilderConfig): Promise<void> {
 
   mobileTabs.addEventListener("change", () => setActiveTab(activeTab));
   new ResizeObserver(scalePreview).observe(previewViewport);
+  window.addEventListener("resize", scalePreview);
 
   setStaticValues();
   renderEditor();

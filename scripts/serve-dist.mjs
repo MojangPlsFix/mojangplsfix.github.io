@@ -53,8 +53,10 @@ const server = createServer(async (request, response) => {
     const requestUrl = new URL(request.url ?? "/", `http://${host}`);
     const filePath = await findStaticFile(requestUrl.pathname);
     if (!filePath) {
-      response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-      response.end("File not found.");
+      // Like GitHub Pages, answer every missing address with 404.html.
+      const notFoundPath = await findStaticFile("/404.html");
+      response.writeHead(404, { "content-type": notFoundPath ? "text/html; charset=utf-8" : "text/plain; charset=utf-8" });
+      response.end(notFoundPath ? await readFile(notFoundPath) : "File not found.");
       return;
     }
 

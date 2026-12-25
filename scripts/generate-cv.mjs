@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 const projectRoot = resolve(new URL("..", import.meta.url).pathname);
 const distDirectory = join(projectRoot, "dist");
 const maximumUnusedBottomSpaceMm = 18;
+const minimumBottomMarginMm = 10;
 
 const cvConfigurations = [
   {
@@ -198,7 +199,7 @@ async function validateAndGenerate(configuration, browser, origin) {
         pageCount: pages.length,
         toolbarDisplay: toolbar ? getComputedStyle(toolbar).display : null,
         documentFontStatus: document.fonts.status,
-        geistLoaded: document.fonts.check('7.7pt "Geist Variable"'),
+        plexLoaded: document.fonts.check('7.7pt "IBM Plex Sans Variable"'),
         localLinks: anchors.map((anchor) => anchor.href).filter((href) => /localhost|127\.0\.0\.1/i.test(href)),
         contactIcons: contactIcons.map((icon) => {
           const box = icon.getBoundingClientRect();
@@ -235,7 +236,7 @@ async function validateAndGenerate(configuration, browser, origin) {
     if (validation.robots !== "noindex, nofollow") throw new Error(`${configuration.id} CV lost its noindex metadata.`);
     if (validation.pageCount !== 1) throw new Error(`${configuration.id} CV route has ${validation.pageCount} pages instead of 1.`);
     if (validation.toolbarDisplay !== "none") throw new Error(`${configuration.id} screen toolbar is visible in print media.`);
-    if (validation.documentFontStatus !== "loaded" || !validation.geistLoaded) throw new Error(`${configuration.id} CV font did not load.`);
+    if (validation.documentFontStatus !== "loaded" || !validation.plexLoaded) throw new Error(`${configuration.id} CV font did not load.`);
     if (validation.localLinks.length) throw new Error(`${configuration.id} CV contains local links: ${validation.localLinks.join(", ")}`);
     if (validation.contactIcons.length !== 6 || validation.contactIcons.some((icon) => icon.width <= 0 || icon.height <= 0 || icon.ariaHidden !== "true")) {
       throw new Error(`${configuration.id} CV contact icons did not load as six decorative icons.`);
@@ -245,6 +246,7 @@ async function validateAndGenerate(configuration, browser, origin) {
     if (cvPage.scrollHeight > cvPage.clientHeight + 1 || cvPage.scrollWidth > cvPage.clientWidth + 1) throw new Error(`${configuration.id} CV overflows its A4 container.`);
     if (cvPage.clippedElements.length) throw new Error(`${configuration.id} CV clips: ${cvPage.clippedElements.join(", ")}.`);
     const unusedBottomSpaceMm = cvPage.unusedBottomSpace * 25.4 / 96;
+    if (unusedBottomSpaceMm < minimumBottomMarginMm) throw new Error(`${configuration.id} CV leaves only ${unusedBottomSpaceMm.toFixed(1)}mm at the bottom; printers need ${minimumBottomMarginMm}mm.`);
     if (unusedBottomSpaceMm > maximumUnusedBottomSpaceMm) throw new Error(`${configuration.id} CV leaves ${unusedBottomSpaceMm.toFixed(1)}mm unused; limit is ${maximumUnusedBottomSpaceMm}mm.`);
     for (const requiredText of configuration.requiredText) {
       if (!cvPage.text.includes(requiredText)) throw new Error(`${configuration.id} CV does not contain required text: ${requiredText}`);

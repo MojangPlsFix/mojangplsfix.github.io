@@ -40,6 +40,27 @@ test("all localized routes expose the correct language, canonical, metadata, and
   }
 });
 
+test("missing addresses show a not-found page in the matching language", async ({ page }) => {
+  for (const item of [
+    { path: "/missing/page", lang: "en", heading: "Page not found", home: "/", action: "Go to the homepage" },
+    { path: "/de/missing/page", lang: "de-AT", heading: "Seite nicht gefunden", home: "/de/", action: "Zur Startseite" },
+  ]) {
+    const response = await page.goto(item.path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.heading);
+    await expect(page.locator("html")).toHaveAttribute("lang", item.lang);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    await expect(page.locator('link[rel="canonical"], link[rel="alternate"]')).toHaveCount(0);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await page.getByRole("link", { name: item.action }).click();
+    await expect(page).toHaveURL(`${previewOrigin}${item.home}`);
+  }
+  expect(await readFile("dist/sitemap-0.xml", "utf8")).not.toContain("404");
+});
+
 test("the language switch preserves the equivalent route and current section hash", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#projects");
@@ -170,11 +191,104 @@ test("the CV builder edits, reorders, localizes, restores, removes photos, and d
   await expect(page.locator("#document-language")).toHaveValue("de");
   await expect(page.locator('[data-list="experience"] fieldset')).toHaveCount(2);
 
-  page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Delete saved draft" }).click();
+  await page.locator("[data-delete-draft]").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("#identity-name")).toHaveValue("Ada Example");
+  await page.locator("[data-delete-draft]").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete saved draft" }).click();
   await expect(page.locator("#identity-name")).toHaveValue("");
   await expect(page.locator('[data-list="experience"] fieldset')).toHaveCount(0);
   await expect(page.locator("[data-save-status]")).toHaveText("Saved draft deleted");
+});
+
+test("the example fills an empty builder and the whole page stays visible beside the editor", async ({ browser }) => {
+  for (const [path, section] of [["/cv-builder/", "Experience"], ["/de/cv-builder/", "Berufserfahrung"]] as const) {
+    const context = await browser.newContext({ baseURL: previewOrigin });
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    const example = page.locator("[data-example]");
+    await expect(example).toBeVisible();
+    await expect(page.locator("[data-fit-status]")).not.toContainText("A4");
+    await example.click();
+    await expect(example).toBeHidden();
+    await expect(page.locator("[data-cv-preview]")).toContainText(section);
+    await expect(page.locator("[data-fit-status]")).toContainText("A4");
+    const clipped = () => page.locator("[data-preview-viewport]").evaluate((element) =>
+      element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+    expect(await clipped()).toBe(false);
+    await page.locator("[data-zoom]").click();
+    expect(await clipped()).toBe(true);
+    await context.close();
+  }
+});
+
+test("removed entries can be restored in place with undo", async ({ page }) => {
+  await page.goto("/cv-builder/");
+  await page.locator("[data-example]").click();
+  const titles = page.locator('[data-list="experience"] .builder-entry-title');
+  const dialog = page.getByRole("dialog");
+  const confirm = dialog.getByRole("button", { name: "Remove", exact: true });
+  await page.getByRole("button", { name: "Remove: Bullet points 2" }).first().click();
+  await confirm.click();
+  await page.getByRole("button", { name: "Remove: Experience 1" }).click();
+  await expect(dialog).toContainText("Remove “Logistics Coordinator · Example Freight GmbH”?");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(titles).toHaveCount(2);
+  await page.getByRole("button", { name: "Remove: Experience 1" }).click();
+  await confirm.click();
+  await expect(titles).toHaveText(["Warehouse Assistant · Example Storage AG"]);
+  await expect(page.locator("[data-undo-text]")).toHaveText("Removed: Logistics Coordinator · Example Freight GmbH");
+  // Edits made after the removal must survive the undo.
+  await page.locator("#identity-name").fill("Changed Name");
+  await page.locator("[data-undo]").click();
+  await expect(titles).toHaveText(["Logistics Coordinator · Example Freight GmbH", "Warehouse Assistant · Example Storage AG"]);
+  await expect(page.locator("#identity-name")).toHaveValue("Changed Name");
+  await page.locator("[data-undo]").click();
+  await expect(page.getByLabel("Bullet points 2", { exact: true }).first()).toHaveValue("Introduced a shared checklist for customs documents.");
+  await expect(page.locator("[data-undo-bar]")).toBeHidden();
+
+  // Empty entries hold nothing to lose, so they go without a question.
+  await page.locator('[data-add="interests"]').click();
+  await page.getByRole("button", { name: "Remove: Interests 1" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('[data-list="interests"] fieldset')).toHaveCount(0);
+});
+
+test("entries move by button without losing focus and by dragging", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/cv-builder/");
+  await page.locator("[data-example]").click();
+  const titles = page.locator('[data-list="experience"] .builder-entry-title');
+  const original = ["Logistics Coordinator · Example Freight GmbH", "Warehouse Assistant · Example Storage AG"];
+  const down = page.getByRole("button", { name: "Move down: Experience 1" });
+  await down.click();
+  await expect(titles).toHaveText([...original].reverse());
+  await expect(page.getByRole("button", { name: "Move up: Experience 2" })).toBeFocused();
+  await expect(page.locator("[data-move-status]")).toHaveText(`${original[0]} is now number 2 of 2.`);
+
+  const drag = async (finish: () => Promise<void>) => {
+    const handle = page.locator('[data-list="experience"] .builder-entry-header [data-drag]').nth(1);
+    await handle.scrollIntoViewIfNeeded();
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + 10, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 10, box.y - 60, { steps: 6 });
+    await finish();
+  };
+  await drag(async () => { await page.keyboard.press("Escape"); await page.mouse.up(); });
+  await expect(titles).toHaveText([...original].reverse());
+  await drag(() => page.mouse.up());
+  await expect(titles).toHaveText(original);
+  await expect(page.locator("[data-cv-preview] .cvb-entry-title").first()).toHaveText(original[0]);
+});
+
+test("adding a bullet point moves focus to the new bullet", async ({ page }) => {
+  await page.goto("/cv-builder/");
+  await page.locator('[data-add="experience"]').click();
+  await page.getByRole("button", { name: "Add bullet point" }).click();
+  await expect(page.getByLabel("Bullet points 2", { exact: true })).toBeFocused();
 });
 
 test("validation and one-page overflow prevent printing and focus the recovery target", async ({ page }) => {
@@ -210,7 +324,7 @@ test("print media emits only the light one-page A4 preview", async ({ page }) =>
   });
   expect(paper.widthMm).toBeCloseTo(210, 0);
   expect(paper.heightMm).toBeCloseTo(297, 0);
-  expect(paper.background).toBe("rgb(255, 253, 249)");
+  expect(paper.background).toBe("rgb(255, 255, 255)");
   const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false });
   expect(pdfPageCount(pdf)).toBe(1);
 });
@@ -225,6 +339,8 @@ test("both builder languages reflow at 200 percent across supported widths with 
     ]) {
       await page.setViewportSize(viewport);
       await page.goto(path);
+      // The app stays hidden until the saved draft has loaded from IndexedDB.
+      await expect(page.locator("[data-builder-app]")).toBeVisible();
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       const result = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,

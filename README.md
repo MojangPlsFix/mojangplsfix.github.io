@@ -37,7 +37,7 @@ The website uses icons only when they clarify an action or identify a brand. Int
 
 The site uses these icon packages:
 
-- `simple-icons` for brands and selected technologies
+- `simple-icons` for the GitHub mark (the LinkedIn mark is stored in `src/components/icons/linkedin.ts` because the package no longer includes it)
 - `@lucide/astro` for familiar actions, theme state, and CV contact details
 
 `src/components/icons/BrandIcon.astro` renders monochrome brand icons without client JavaScript. Decorative icons use `aria-hidden="true"`.

@@ -18,18 +18,18 @@ const { locale, data, messages } = Astro.props;
   <div class="background-layout">
     <section class="background-group background-education" aria-labelledby="background-education-title">
       <h3 id="background-education-title">{messages.background.education}</h3>
-      <div class="background-education-list">
+      <div class="entry-list tile">
         {data.education.map((item) => (
-          <article class="background-education-entry">
-            <div class="background-entry-meta">
-              <time datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
-              {item.status && <span class="education-status">{item.status}</span>}
-            </div>
+          <article class="entry background-education-entry">
+            <time class="entry-date" datetime={item.startDate}>{formatDateRange(item.startDate, item.endDate, locale)}</time>
+            <div>
             <h4>{item.title}</h4>
             {item.url ? (
               <ExternalTextLink href={item.url} class="organization-link" newTabLabel={messages.site.opensNewTab}>{item.organization}</ExternalTextLink>
             ) : <p class="organization-link">{item.organization}</p>}
-            {item.details && <ul class="detail-list compact-detail-list">{item.details.map((detail) => <li>{detail}</li>)}</ul>}
+            {item.status && <p class="education-status">{item.status}</p>}
+            {item.details?.map((detail) => <p class="education-status">{detail}</p>)}
+            </div>
           </article>
         ))}
       </div>
@@ -41,7 +41,7 @@ const { locale, data, messages } = Astro.props;
       </section>
       <section class="background-group" aria-labelledby="background-interests-title">
         <h3 id="background-interests-title">{messages.background.interests}</h3>
-        <ul class="interest-list">{data.interests.map((interest) => <li>{interest}</li>)}</ul>
+        <ul class="inline-list">{data.interests.map((interest) => <li>{interest}</li>)}</ul>
       </section>
     </div>
   </div>

@@ -34,6 +34,18 @@ const germanUrl = new URL(pathFor("de", "cv"), site).toString();
     <link rel="alternate" hreflang="x-default" href={englishUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          const savedTheme = window.localStorage.getItem("theme");
+          if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+        } catch {
+          // System preference applies when storage is blocked.
+        }
+        document.documentElement.dataset.theme = theme ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      })();
+    </script>
   </head>
   <body>
     <nav class="cv-toolbar" aria-label={messages.cv.actions}>

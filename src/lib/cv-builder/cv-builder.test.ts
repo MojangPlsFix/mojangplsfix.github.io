@@ -108,7 +108,7 @@ describe("one-page density and print contrast", () => {
   it("keeps all five controlled accents above 4.5:1 on print paper", () => {
     for (const accent of accentIds) {
       expect(accentMeetsPrintContrast(accent), `${accent}: ${accentPresets[accent].value}`).toBe(true);
-      expect(contrastRatio(accentPresets[accent].value, "#fffdf9")).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(accentPresets[accent].value, "#ffffff")).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
