@@ -1,6 +1,6 @@
 # Fabian Roßmann Portfolio
 
-This repository builds the bilingual portfolio at <https://mojangplsfix.github.io>.
+This repository builds the bilingual portfolio at <https://fabianrossmann.com>.
 
 ## Routes
 

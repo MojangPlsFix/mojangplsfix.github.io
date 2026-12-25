@@ -710,7 +710,8 @@
 .builder-preview-viewport {
   display: grid;
   width: 100%;
-  justify-items: center;
+  /* "safe" keeps the left edge reachable when the zoomed page is wider than the preview. */
+  justify-content: safe center;
   overflow: auto;
   padding: 1rem;
   border-radius: var(--radius);
@@ -976,6 +977,11 @@
   .builder-workspace {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2.5rem;
+  }
+
+  /* Real page width plus padding and a scrollbar, so lines can be read without scrolling sideways. */
+  .builder-workspace[data-zoomed] {
+    grid-template-columns: minmax(24rem, 1fr) minmax(0, calc(210mm + 3rem));
   }
 
   .builder-preview-panel {
