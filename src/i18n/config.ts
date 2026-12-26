@@ -1,7 +1,7 @@
 export const locales = ["en", "de"] as const;
 
 export type Locale = (typeof locales)[number];
-export type LocalizedRoute = "portfolio" | "cv" | "builder";
+export type LocalizedRoute = "portfolio" | "cv" | "builder" | "legal";
 
 export const defaultLocale: Locale = "en";
 
@@ -33,11 +33,13 @@ const routePaths: Record<Locale, Record<LocalizedRoute, string>> = {
     portfolio: "/",
     cv: "/cv/",
     builder: "/cv-builder/",
+    legal: "/impressum/",
   },
   de: {
     portfolio: "/de/",
     cv: "/de/cv/",
     builder: "/de/cv-builder/",
+    legal: "/de/impressum/",
   },
 };
 

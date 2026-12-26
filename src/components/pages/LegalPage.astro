@@ -1,0 +1,32 @@
+---
+import { getPortfolio, getWebsitePortfolio } from "@/data/portfolio";
+import type { Locale } from "@/i18n/config";
+import { messages as dictionaries } from "@/i18n/messages";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const messages = dictionaries[locale];
+const data = getWebsitePortfolio(locale);
+// § 25 MedienG requires the place of residence. Every other CV-only detail stays off this page.
+const residence = getPortfolio(locale).cvOnly.location;
+---
+<BaseLayout
+  locale={locale}
+  route="legal"
+  data={data}
+  messages={messages}
+  title={`${messages.legal.title} | ${data.identity.name}`}
+  description={messages.legal.basis}
+  noindex
+>
+  <section class="legal section-shell" aria-labelledby="legal-title">
+    <h1 id="legal-title">{messages.legal.title}</h1>
+    <p>{messages.legal.basis}</p>
+    <dl>
+      <div><dt>{messages.legal.owner}</dt><dd>{data.identity.name}</dd></div>
+      <div><dt>{messages.legal.residence}</dt><dd>{residence}</dd></div>
+      <div><dt>{messages.legal.contact}</dt><dd><a class="text-link" href={`mailto:${data.identity.email}`}>{data.identity.email}</a></dd></div>
+    </dl>
+  </section>
+</BaseLayout>

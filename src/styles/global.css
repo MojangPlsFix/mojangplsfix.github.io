@@ -1037,6 +1037,45 @@ html[data-theme="dark"] .projects-section .tile {
   margin: 0;
 }
 
+.legal {
+  min-height: 60svh;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem);
+}
+
+.legal h1 {
+  margin-block-end: 1rem;
+  font-size: min(clamp(2rem, 5vw, 3.75rem), 11vw);
+  letter-spacing: -0.05em;
+}
+
+.legal > p {
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+.legal dl {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 2rem 0;
+}
+
+.legal dt {
+  color: var(--muted);
+}
+
+.legal dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 42rem) {
+  .legal dl > div {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
 .site-footer {
   padding-block-end: env(safe-area-inset-bottom);
   border-block-start: 1px solid var(--border);
@@ -1054,7 +1093,18 @@ html[data-theme="dark"] .projects-section .tile {
 }
 
 .footer-inner p {
+  flex: 1 0 100%;
   margin: 0;
+}
+
+@media (min-width: 42rem) {
+  .footer-inner {
+    gap: 2rem;
+  }
+
+  .footer-inner p {
+    flex-basis: auto;
+  }
 }
 
 .footer-inner a {

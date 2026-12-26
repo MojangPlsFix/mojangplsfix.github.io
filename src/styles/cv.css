@@ -142,6 +142,20 @@ h3 {
   outline-offset: 4px;
 }
 
+.cv-footer {
+  padding: 0 1rem 1.5rem;
+  text-align: center;
+}
+
+.cv-footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--bar-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .cv-toolbar .language-switcher {
   display: inline-flex;
   align-items: center;
@@ -383,6 +397,7 @@ h3 {
   }
 
   .cv-toolbar,
+  .cv-footer,
   .language-suggestion {
     display: none;
   }
