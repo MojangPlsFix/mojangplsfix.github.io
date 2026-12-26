@@ -61,6 +61,28 @@ test("missing addresses show a not-found page in the matching language", async (
   expect(await readFile("dist/sitemap-0.xml", "utf8")).not.toContain("404");
 });
 
+test("every page links to a legal notice with only the required details", async ({ page }) => {
+  for (const [prefix, label, residence] of [["", "Legal notice", "Raaba-Grambach, Austria"], ["/de", "Impressum", "Raaba-Grambach, Österreich"]] as const) {
+    for (const path of ["/", "/cv-builder/", "/cv/", "/404/", "/impressum/"]) {
+      await page.goto(`${prefix}${path}`);
+      await expect(page.locator("body > footer").getByRole("link", { name: label, exact: true })).toHaveAttribute("href", `${prefix}/impressum/`);
+    }
+    const main = page.locator("main");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(label);
+    await expect(main).toContainText("§ 25");
+    await expect(main).toContainText("Fabian Roßmann");
+    await expect(main).toContainText(residence);
+    await expect(main.getByRole("link", { name: "fabrossmann@gmail.com" })).toBeVisible();
+    expect(await page.content()).not.toMatch(/4446171|2000-01-15/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  }
+  expect(await readFile("dist/sitemap-0.xml", "utf8")).not.toContain("impressum");
+});
+
 test("the language switch preserves the equivalent route and current section hash", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#projects");

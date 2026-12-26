@@ -32,6 +32,7 @@ const english = {
     switchToLight: "Switch to light theme",
     switchToDark: "Switch to dark theme",
     backToTop: "Back to top",
+    legal: "Legal notice",
     languageNavigation: "Language",
     currentLanguage: "Current language",
     english: "EN",
@@ -43,6 +44,13 @@ const english = {
     text: "This address doesn’t exist. The page may have moved, or the link has a typo.",
     home: "Go to the homepage",
     cv: "View CV",
+  },
+  legal: {
+    title: "Legal notice",
+    basis: "Impressum: disclosure under § 25 of the Austrian Media Act (MedienG)",
+    owner: "Media owner",
+    residence: "Place of residence",
+    contact: "Contact",
   },
   languageSuggestion: {
     text: "Would you prefer this page in German?",
@@ -268,6 +276,7 @@ const german: Messages = {
     switchToLight: "Zum hellen Farbschema wechseln",
     switchToDark: "Zum dunklen Farbschema wechseln",
     backToTop: "Nach oben",
+    legal: "Impressum",
     languageNavigation: "Sprache",
     currentLanguage: "Aktuelle Sprache",
     english: "EN",
@@ -279,6 +288,13 @@ const german: Messages = {
     text: "Diese Adresse gibt es nicht. Die Seite wurde verschoben oder der Link enthält einen Tippfehler.",
     home: "Zur Startseite",
     cv: "Lebenslauf ansehen",
+  },
+  legal: {
+    title: "Impressum",
+    basis: "Offenlegung gemäß § 25 Mediengesetz (MedienG)",
+    owner: "Medieninhaber",
+    residence: "Wohnort",
+    contact: "Kontakt",
   },
   languageSuggestion: {
     text: "Möchten Sie diese Seite auf Deutsch ansehen?",

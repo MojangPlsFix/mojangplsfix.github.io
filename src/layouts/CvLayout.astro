@@ -55,5 +55,6 @@ const germanUrl = new URL(pathFor("de", "cv"), site).toString();
     </nav>
     <LanguageSuggestion locale={locale} route="cv" messages={messages} />
     <main class="cv-document" data-cv-ready><slot /></main>
+    <footer class="cv-footer"><a href={pathFor(locale, "legal")}>{messages.site.legal}</a></footer>
   </body>
 </html>

@@ -166,7 +166,7 @@ The CV uses six icons in the contact row. No CV section uses an icon.
 
 ## Output destinations
 
-English and German public pages use `getWebsitePortfolio(locale)`. This projection excludes all `cvOnly` data in both languages.
+English and German public pages use `getWebsitePortfolio(locale)`. This projection excludes all `cvOnly` data in both languages. The legal notice (`/impressum/`, `/de/impressum/`) also shows the place of residence, as § 25 of the Austrian Media Act requires.
 
 The `/cv/` and `/de/cv/` pages use the complete localized portfolio. Both routes use `noindex, nofollow`. The sitemap excludes both CV routes.
 

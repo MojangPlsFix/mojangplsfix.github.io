@@ -114,6 +114,8 @@ The sitemap excludes `/cv/` and `/de/cv/`. It includes both portfolio routes and
 
 Public portfolio components use `getWebsitePortfolio(locale)`. This projection excludes every field under `cvOnly`.
 
+The legal notice at `/impressum/` and `/de/impressum/` is the one exception. It shows the place of residence because § 25 of the Austrian Media Act requires it. It uses `noindex, nofollow` and is not in the sitemap. Every page links to it in the footer.
+
 ## Deployment
 
 The GitHub Actions workflow runs for changes to `master`, manual requests, and a monthly schedule. It installs Chromium before the full build.
