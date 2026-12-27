@@ -61,9 +61,11 @@ test("desktop header balances identity, navigation, and download utilities", asy
   await expect(cvLink).toHaveAttribute("download", cvDownloadName);
   await expect(cvLink).not.toHaveClass(/button/);
   await expect(page.locator('.header-builder-link')).toHaveAttribute("href", "/cv-builder/");
-  const browserCvLink = page.locator('#contact .cv-browser-link[href="/cv/"]');
-  await expect(browserCvLink).toHaveClass(/text-link/);
-  await expect(page.locator('#contact .cv-browser-link[href="/cv-builder/"]')).toHaveText("Build your own CV");
+  const cvSection = page.locator("#cv");
+  await expect(cvSection.getByRole("heading", { level: 3 })).toHaveText(["Here’s my CV", "Like it? Create your own!"]);
+  await expect(cvSection.getByRole("link", { name: "View CV in browser" })).toHaveAttribute("href", "/cv/");
+  await expect(cvSection.getByRole("link", { name: "Create your CV" })).toHaveAttribute("href", "/cv-builder/");
+  await expect(page.locator('#contact a[href*="cv"]')).toHaveCount(0);
 
   const zones = await page.locator(".header-inner").evaluate((header) => {
     const headerBox = header.getBoundingClientRect();
@@ -117,7 +119,7 @@ test("the name fits on one line at every width", async ({ page }) => {
   }
 });
 
-test("the website uses the six-section recruiter-first order", async ({ page }) => {
+test("the website uses the recruiter-first section order", async ({ page }) => {
   await page.goto("/");
   const sectionOrder = await page.locator("main > section[id]").evaluateAll((sections) =>
     sections.map((section) => section.id),
@@ -129,6 +131,7 @@ test("the website uses the six-section recruiter-first order", async ({ page }) 
     "projects",
     "skills",
     "background",
+    "cv",
     "contact",
   ]);
 });
@@ -472,6 +475,53 @@ test("icons remain decorative while controls retain visible labels", async ({ pa
   }
 });
 
+test("Selected Work follows the light and dark theme", async ({ page }) => {
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/");
+    const brightness = await page.locator("#projects").evaluate((section) =>
+      [section, section.querySelector(".tile")!].map((element) => Number(getComputedStyle(element).backgroundColor.match(/\d+/)![0])));
+    for (const value of brightness) {
+      if (theme === "light") expect(value).toBeGreaterThan(200);
+      else expect(value).toBeLessThan(60);
+    }
+  }
+});
+
+test("selected text is visibly highlighted on every surface", async ({ page }) => {
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/");
+    const hidden = await page.evaluate(() => {
+      const luminance = (color: string) => {
+        const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map((part) => {
+          const value = Number(part) / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a: string, b: string) => {
+        const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+        return (high + 0.05) / (low + 0.05);
+      };
+      const surface = (element: Element | null): string => {
+        for (; element; element = element.parentElement) {
+          const color = getComputedStyle(element).backgroundColor;
+          if (color !== "rgba(0, 0, 0, 0)") return color;
+        }
+        return "rgb(255, 255, 255)";
+      };
+      return Array.from(document.querySelectorAll("main h1, main h2, main h3, main p, main li, main a, main dd"))
+        .filter((element) => {
+          const selection = getComputedStyle(element, "::selection");
+          return contrast(selection.backgroundColor, surface(element)) < 2 || contrast(selection.backgroundColor, selection.color) < 4.5;
+        })
+        .map((element) => element.textContent?.trim().slice(0, 40));
+    });
+    expect(hidden, theme).toEqual([]);
+  }
+});
+
 test("mobile interactive controls provide at least 44 by 44 pixel targets", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("/");
@@ -563,6 +613,18 @@ test("long text and 200 percent text scaling reflow without clipping or header o
       headerOverlap: false,
       clipped: false,
     });
+  }
+});
+
+test("the CV section fits small phones at 200 percent text size in both languages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const path of ["/", "/de/"]) {
+    await page.goto(path);
+    const widest = await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+      return Math.max(...Array.from(document.querySelectorAll("#cv *"), (element) => element.getBoundingClientRect().right));
+    });
+    expect(widest, path).toBeLessThanOrEqual(320);
   }
 });
 
@@ -675,7 +737,7 @@ test("the CV is one full semantic A4 page with separate language and qualificati
 test("the generated CV PDF downloads as one A4 page", async ({ page }) => {
   await page.goto("/");
   const downloadPromise = page.waitForEvent("download");
-  await page.locator("#contact").getByRole("link", { name: "Download CV as PDF" }).click();
+  await page.locator("#cv").getByRole("link", { name: "Download CV as PDF" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe(cvDownloadName);

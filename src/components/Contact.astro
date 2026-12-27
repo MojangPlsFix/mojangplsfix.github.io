@@ -1,19 +1,17 @@
 ---
-import { Download, Mail } from "@lucide/astro";
+import { Mail } from "@lucide/astro";
 import { siGithub } from "simple-icons";
 import BrandIcon from "@/components/icons/BrandIcon.astro";
 import { siLinkedin } from "@/components/icons/linkedin";
 import type { WebsitePortfolio } from "@/data/portfolio";
-import { pathFor, pdfDownloadNameFor, pdfPathFor, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
 
 interface Props {
-  locale: Locale;
   data: WebsitePortfolio;
   messages: Messages;
 }
 
-const { locale, data, messages } = Astro.props;
+const { data, messages } = Astro.props;
 ---
 <section id="contact" class="content-section contact-section band" aria-labelledby="contact-title">
   <div class="section-shell">
@@ -33,15 +31,6 @@ const { locale, data, messages } = Astro.props;
       <strong>{messages.contact.viewLinkedin}</strong><span class="sr-only">{messages.site.opensNewTab}</span>
     </a>
   </address>
-  <div class="cv-actions">
-    <p class="cv-download">
-      <a class="button" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
-        <Download size={19} aria-hidden="true" /><span>{messages.site.downloadCvPdf}</span>
-      </a>
-    </p>
-    <a class="text-link cv-browser-link" href={pathFor(locale, "cv")}>{messages.contact.viewCv}</a>
-    <a class="text-link cv-browser-link" href={pathFor(locale, "builder")}>{messages.contact.buildCv}</a>
-  </div>
   </div>
   </div>
 </section>

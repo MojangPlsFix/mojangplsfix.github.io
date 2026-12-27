@@ -1,6 +1,6 @@
 ---
 name: "Fabian Roßmann Portfolio"
-description: "Large name, terracotta ends, dark project section, tiles."
+description: "Large name, terracotta ends, grey project section, tiles."
 colors:
   background: "#ffffff"
   surface: "#f7f6f7"
@@ -30,18 +30,23 @@ rounded:
 
 ## Idea
 
-The page has a rhythm: a terracotta opening, a white record of work, a dark project section, a white record of skills and education, and a terracotta close.
+The page has a rhythm: a terracotta opening, a white record of work, a grey project section with white tiles, a white record of skills and education, and a terracotta close.
 
 Interest comes from layout, type size, and colour blocks. Do not add illustrations or decorative widgets. The owner rejected both.
 
 ## Colour
 
 - Terracotta fills the hero and Contact. Elsewhere it marks links and primary actions only.
-- Selected Work is near-black in both themes. Its section redefines the colour tokens.
+- Selected Work is a neutral grey block with white tiles in the light theme and a near-black block in the dark theme. It never goes dark in the light theme. The CV section uses the same block.
+- In the CV section, the tile that invites visitors to create their own CV has the soft terracotta tint, so it reads as separate from Fabian’s CV.
 - The current job sits on a soft terracotta tint.
 - Greys are neutral. Do not add cream, parchment, or tinted paper to the website.
 - Dark mode uses the same layout on near-black, with a darker band and a lighter terracotta link colour for contrast.
 - Blue is for focus outlines only. Inside the band, focus outlines are white.
+
+## Voice
+
+- German text addresses visitors with "du", never "Sie".
 
 ## Typography
 

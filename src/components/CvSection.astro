@@ -1,0 +1,36 @@
+---
+import { Download } from "@lucide/astro";
+import { pathFor, pdfDownloadNameFor, pdfPathFor, type Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
+
+interface Props {
+  locale: Locale;
+  messages: Messages;
+}
+
+const { locale, messages } = Astro.props;
+---
+<section id="cv" class="content-section cv-section" aria-labelledby="cv-title">
+  <div class="section-shell">
+    <div class="section-heading"><h2 id="cv-title">{messages.cvSection.title}</h2></div>
+    <div class="section-body tile-grid">
+      <article class="tile cv-tile">
+        <h3>{messages.cvSection.mineTitle}</h3>
+        <p>{messages.cvSection.mineText}</p>
+        <div class="cv-actions">
+          <a class="button" href={pdfPathFor(locale)} download={pdfDownloadNameFor(locale)}>
+            <Download size={19} aria-hidden="true" /><span>{messages.site.downloadCvPdf}</span>
+          </a>
+          <a class="text-link" href={pathFor(locale, "cv")}>{messages.cvSection.view}</a>
+        </div>
+      </article>
+      <article class="tile cv-tile cv-tile-builder">
+        <h3>{messages.cvSection.yoursTitle}</h3>
+        <p>{messages.cvSection.yoursText}</p>
+        <div class="cv-actions">
+          <a class="button button-secondary" href={pathFor(locale, "builder")}>{messages.cvSection.create}</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
