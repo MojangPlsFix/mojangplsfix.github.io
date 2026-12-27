@@ -1,6 +1,7 @@
 ---
 import Background from "@/components/Background.astro";
 import Contact from "@/components/Contact.astro";
+import CvSection from "@/components/CvSection.astro";
 import Experience from "@/components/Experience.astro";
 import HeroProfile from "@/components/HeroProfile.astro";
 import Projects from "@/components/Projects.astro";
@@ -21,5 +22,6 @@ const messages = dictionaries[locale];
   <Projects data={data} messages={messages} />
   <Skills data={data} messages={messages} />
   <Background locale={locale} data={data} messages={messages} />
-  <Contact locale={locale} data={data} messages={messages} />
+  <CvSection locale={locale} messages={messages} />
+  <Contact data={data} messages={messages} />
 </BaseLayout>

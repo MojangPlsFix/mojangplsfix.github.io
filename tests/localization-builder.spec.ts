@@ -162,7 +162,7 @@ test("both Fabian CV routes and distinct downloads remain one-page A4 documents"
 
   await page.goto("/de/");
   const downloadPromise = page.waitForEvent("download");
-  await page.locator("#contact").getByRole("link", { name: "Lebenslauf als PDF herunterladen" }).click();
+  await page.locator("#cv").getByRole("link", { name: "Lebenslauf als PDF herunterladen" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("Fabian-Rossmann-Lebenslauf.pdf");
 

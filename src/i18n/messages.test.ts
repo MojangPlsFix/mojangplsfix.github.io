@@ -43,4 +43,8 @@ describe("localized content structure", () => {
     expect(serialized).not.toContain("Raaba-Grambach");
     expect(serialized).not.toContain(full.cvOnly.nationality);
   });
+
+  it("addresses German visitors with du", () => {
+    expect(JSON.stringify(messages.de)).not.toMatch(/\b(?:Sie|Ihnen|Ihr(?:e[mnrs]?)?)\b/);
+  });
 });

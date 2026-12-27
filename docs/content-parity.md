@@ -160,7 +160,9 @@ The site uses `simple-icons` and `@lucide/astro`. It imports Simple Icons by ind
 
 Interactive controls show no more than one icon at a time. Controls keep visible text except the 44px sun/moon button, whose dynamic accessible label names the next theme action. Decorative SVGs use `aria-hidden="true"`.
 
-The website uses icons in the header, project links, and contact actions. Section headings and timeline content remain text-only.
+A CV section before Contact offers Fabian’s CV and, in a separate tile, invites visitors to create their own with the CV builder.
+
+The website uses icons in the header, project links, CV download, and contact links. Section headings and timeline content remain text-only.
 
 The CV uses six icons in the contact row. No CV section uses an icon.
 

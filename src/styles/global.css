@@ -15,6 +15,8 @@
   --accent-soft: #f8e7e1;
   --accent-text: #ffffff;
   --focus: #0a5fb4;
+  --block: #ebeaec;
+  --block-tile: #ffffff;
   --band: #a3422f;
   --band-text: #ffffff;
   --band-muted: #fdebe5;
@@ -41,6 +43,8 @@ html[data-theme="dark"] {
   --accent-soft: #4a2b24;
   --accent-text: #25120d;
   --focus: #8ec5ff;
+  --block: #0d0c0e;
+  --block-tile: #201f22;
   --band: #7f2e20;
   --shadow: 0 8px 24px rgb(0 0 0 / 40%);
   color-scheme: dark;
@@ -60,6 +64,8 @@ html[data-theme="dark"] {
     --accent-soft: #4a2b24;
     --accent-text: #25120d;
     --focus: #8ec5ff;
+    --block: #0d0c0e;
+    --block-tile: #201f22;
     --band: #7f2e20;
     --shadow: 0 8px 24px rgb(0 0 0 / 40%);
     color-scheme: dark;
@@ -124,9 +130,23 @@ a {
   border-radius: 0.2rem;
 }
 
+/* The highlight must differ from every surface it can sit on, including tinted tiles, the band, and buttons. */
 ::selection {
-  background: var(--accent-soft);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.band ::selection,
+.button:not(.button-secondary)::selection,
+.button:not(.button-secondary) ::selection {
+  background: #ffffff;
+  color: #7f2e20;
+}
+
+.band .button::selection,
+.band .button ::selection {
+  background: #7f2e20;
+  color: #ffffff;
 }
 
 h1,
@@ -888,29 +908,16 @@ p.organization-link {
   margin-block-end: 1rem;
 }
 
-/* Selected Work is the dark middle of the page in both themes. */
-.projects-section {
-  --text: #f4f2f3;
-  --muted: #b9b5bb;
-  --border: #47444a;
-  --accent: #f4a78f;
-  --accent-hover: #ffc7b5;
-  --focus: #8ec5ff;
-  background: #1c1b1d;
-  color: var(--text);
+/* Selected Work and the CV are full-width blocks that follow the theme. */
+.projects-section,
+.cv-section {
+  background: var(--block);
 }
 
-html[data-theme="dark"] .projects-section {
-  background: #0d0c0e;
-}
-
-.projects-section .tile {
+.projects-section .tile,
+.cv-section .tile {
   border-color: transparent;
-  background: #2b292d;
-}
-
-html[data-theme="dark"] .projects-section .tile {
-  background: #201f22;
+  background: var(--block-tile);
 }
 
 .project {
@@ -1030,11 +1037,39 @@ html[data-theme="dark"] .projects-section .tile {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
-  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  margin-block-start: auto;
 }
 
-.cv-download {
+/* Long German labels must wrap inside the button at 200% text size. */
+.cv-actions a {
+  max-width: 100%;
+}
+
+.cv-actions .button span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.cv-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-section .cv-tile-builder {
+  background: var(--accent-soft);
+}
+
+.cv-tile h3 {
   margin: 0;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.cv-tile p {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
 }
 
 .legal {
